@@ -30,6 +30,7 @@ import {
   LogOut,
   ChevronRight,
   Store,
+  Globe,
 } from "lucide-react";
 import { RootState } from "@/store";
 import { logout as userLogout } from "@/store/authSlice";
@@ -39,14 +40,15 @@ import { cn } from "@/lib/utils";
 import { BROWSE_CATEGORIES } from "@/lib/deal";
 
 const PUBLIC_ITEMS_BEFORE_CATEGORIES = [
-  { label: "About us", href: "/about-us", Icon: Info },
+  { label: "About Us", href: "/about-us", Icon: Info },
   { label: "Blog", href: "/blog", Icon: BookOpen },
-  { label: "Photo gallery", href: "/photos", Icon: ImageIcon },
+  { label: "Photo Gallery", href: "/photos", Icon: ImageIcon },
 ];
 
 const PUBLIC_ITEMS_AFTER_CATEGORIES = [
+  { label: "Online Deals", href: "/online-deals", Icon: Globe },
   {
-    label: "Business directory",
+    label: "Business Directory",
     href: "/hopping-deals-business-directory",
     Icon: Building2,
   },
@@ -91,32 +93,34 @@ const Header: React.FC<HeaderProps> = ({ overlay = false, light = false }) => {
     router.push("/auth/login");
   };
 
+  // Sits in the same row, and shares the height, of the portal and menu buttons.
+  const accountClass =
+    "inline-flex min-h-[2.5rem] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-white/30 bg-[rgb(3_8_25/0.6)] px-2.5 text-[0.8rem] font-bold leading-none text-white backdrop-blur-md transition-colors hover:border-gold/70 hover:text-gold sm:px-4 sm:text-[0.88rem]";
+
   const accountLink = displayName ? (
     <Link
       href={business ? "/business/profile" : "/user/profile"}
-      className="inline-flex items-center gap-2 rounded-full text-sm transition-colors hover:text-gold"
+      className={accountClass}
       title={business ? "Go to business profile" : "Go to my profile"}
+      aria-label={`${displayName}: my profile`}
     >
-      <span className="grid h-7 w-7 place-items-center rounded-full border border-gold/40 bg-gold/10 text-xs font-bold text-gold">
+      <span className="grid h-6 w-6 place-items-center rounded-full border border-gold/40 bg-gold/10 text-xs font-bold text-gold">
         {displayName.charAt(0).toUpperCase()}
       </span>
-      <span className="hidden max-w-[12rem] truncate lg:inline">
+      <span className="hidden max-w-[10rem] truncate lg:inline">
         {displayName}
       </span>
     </Link>
   ) : (
-    <Link
-      href="/auth/login"
-      className="site-header__login text-sm font-semibold transition-colors hover:text-gold"
-    >
-      Log in
+    <Link href="/auth/login" className={cn("site-header__login", accountClass)}>
+      Log In
     </Link>
   );
 
   const portalButton = (
     <Link
       href="/business/visitor"
-      className="inline-flex min-h-[2.5rem] items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-white/80 bg-[#d9232e] px-4 text-[0.88rem] font-black leading-none text-white shadow-[0_8px_22px_-8px_rgb(217_35_46/0.8)] transition-[background-color,transform] duration-200 hover:-translate-y-px hover:bg-[#b91621]"
+      className="inline-flex min-h-[2.5rem] items-center justify-center gap-2 whitespace-nowrap rounded-xl border border-white/80 bg-[#d9232e] px-2.5 text-[0.8rem] sm:px-4 sm:text-[0.88rem] font-black leading-none text-white shadow-[0_8px_22px_-8px_rgb(217_35_46/0.8)] transition-[background-color,transform] duration-200 hover:-translate-y-px hover:bg-[#b91621]"
     >
       <Store className="hidden h-4 w-4 sm:block" aria-hidden="true" />
       Business Portal
@@ -130,7 +134,7 @@ const Header: React.FC<HeaderProps> = ({ overlay = false, light = false }) => {
           type="button"
           aria-label="Open menu"
           className={cn(
-            "grid min-h-[2.75rem] w-[3rem] cursor-pointer place-items-center content-center gap-[0.1rem] rounded-xl border-0 bg-transparent text-white transition-colors hover:text-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold",
+            "grid min-h-[2.75rem] w-10 shrink-0 cursor-pointer sm:w-[3rem] place-items-center content-center gap-[0.1rem] rounded-xl border-0 bg-transparent text-white transition-colors hover:text-gold focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold",
             overlay && "drop-shadow-[0_2px_3px_rgb(0_0_0/0.6)]",
           )}
         >
@@ -223,13 +227,13 @@ const Header: React.FC<HeaderProps> = ({ overlay = false, light = false }) => {
                 <MenuItem
                   href="/auth/login"
                   Icon={LogIn}
-                  label="Log in"
+                  label="Log In"
                   active={pathname === "/auth/login" || pathname === "/login"}
                 />
                 <MenuItem
                   href="/auth/register"
                   Icon={UserPlus}
-                  label="Create account"
+                  label="Create Account"
                   active={pathname === "/auth/register"}
                 />
               </>
@@ -251,13 +255,13 @@ const Header: React.FC<HeaderProps> = ({ overlay = false, light = false }) => {
                     <MenuItem
                       href="/business/dashboard"
                       Icon={LayoutDashboard}
-                      label="Business dashboard"
+                      label="Business Dashboard"
                       active={Boolean(pathname?.startsWith("/business/dashboard"))}
                     />
                     <MenuItem
                       href="/business/profile"
                       Icon={User}
-                      label="My profile"
+                      label="My Profile"
                       active={pathname === "/business/profile"}
                     />
                   </>
@@ -267,7 +271,7 @@ const Header: React.FC<HeaderProps> = ({ overlay = false, light = false }) => {
                   <MenuItem
                     href="/user/profile"
                     Icon={User}
-                    label="My profile"
+                    label="My Profile"
                     active={pathname === "/user/profile"}
                   />
                 )}
@@ -277,7 +281,7 @@ const Header: React.FC<HeaderProps> = ({ overlay = false, light = false }) => {
                   className={menuItemClass(false)}
                 >
                   <LogOut className="h-[1.1rem] w-[1.1rem] text-primary-light" />
-                  Log out
+                  Log Out
                 </DropdownMenu.Item>
               </>
             )}
@@ -287,24 +291,28 @@ const Header: React.FC<HeaderProps> = ({ overlay = false, light = false }) => {
     </DropdownMenu.Root>
   );
 
+  const actions = (
+    <div className="ml-auto flex items-center gap-1.5 sm:gap-3">
+      {accountLink}
+      {portalButton}
+      {menu}
+    </div>
+  );
+
   if (overlay) {
     return (
       <header className="absolute inset-x-0 top-0 z-40 text-white">
-        <div className="mx-auto grid w-[min(80rem,100%)] grid-cols-[auto_1fr] grid-rows-[3.45rem_2.35rem] items-center gap-[clamp(0.8rem,2vw,1.75rem)] px-[clamp(0.75rem,3vw,2rem)] py-3 sm:py-7">
-          <div className="col-start-1 row-start-1">
+        <div className="mx-auto grid w-[min(80rem,100%)] grid-cols-[auto_1fr] grid-rows-[4rem_2.35rem] items-center gap-x-2 gap-y-[clamp(0.8rem,2vw,1.75rem)] px-[clamp(0.75rem,3vw,2rem)] py-3 sm:gap-x-5 sm:py-6 md:py-8">
+          <div className="col-start-1 row-start-1 [&_img]:w-[4.5rem] max-[374px]:[&_img]:w-12 md:[&_img]:w-28">
             <Logo />
           </div>
 
-          <div className="col-start-1 col-end-[-1] row-start-2 flex min-w-0 items-center justify-between gap-3">
-            <HeaderLocationSearch light />
-            <div className="drop-shadow-[0_2px_4px_rgb(0_0_0/0.7)]">
-              {accountLink}
-            </div>
+          <div className="col-start-2 row-start-1 flex min-w-0 items-center">
+            {actions}
           </div>
 
-          <div className="col-start-2 row-start-1 flex items-center justify-end gap-[clamp(0.55rem,1.5vw,1rem)]">
-            {portalButton}
-            {menu}
+          <div className="col-start-1 col-end-[-1] row-start-2 flex min-w-0 items-center">
+            <HeaderLocationSearch light />
           </div>
         </div>
       </header>
@@ -313,20 +321,16 @@ const Header: React.FC<HeaderProps> = ({ overlay = false, light = false }) => {
 
   return (
     <header className="hd-glass sticky top-0 z-40 border-b border-gold/20 text-white shadow-[0_12px_32px_rgb(0_0_0/0.35)]">
-      <div className="mx-auto flex w-[min(80rem,100%)] flex-wrap items-center gap-x-4 gap-y-2 px-[clamp(0.75rem,3vw,2rem)] py-2.5">
-        <div className="shrink-0 [&_img]:w-14 md:[&_img]:w-16">
+      <div className="mx-auto flex w-[min(80rem,100%)] flex-wrap items-center gap-x-2 gap-y-2 px-[clamp(0.75rem,3vw,2rem)] py-2.5 sm:gap-x-4">
+        <div className="shrink-0 [&_img]:w-16 max-[374px]:[&_img]:w-12 md:[&_img]:w-[4.75rem]">
           <Logo />
         </div>
 
-        <div className="order-3 flex w-full min-w-0 items-center justify-between gap-3 md:order-none md:w-auto md:flex-1">
+        <div className="order-3 flex w-full min-w-0 items-center md:order-none md:w-auto md:flex-1">
           <HeaderLocationSearch light />
-          <div className="md:ml-auto">{accountLink}</div>
         </div>
 
-        <div className="ml-auto flex items-center gap-2 md:ml-0">
-          {portalButton}
-          {menu}
-        </div>
+        {actions}
       </div>
     </header>
   );

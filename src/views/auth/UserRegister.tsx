@@ -6,6 +6,7 @@ import { Mail, Lock, ArrowLeft, User } from "lucide-react";
 import { toast } from "react-toastify";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import AuthShell, { AuthLink } from "@/components/shared/AuthShell";
 import { useAppDispatch, useAppSelector } from "@/hooks/use-redux";
@@ -126,28 +127,28 @@ const UserRegister = () => {
   return (
     <>
       <Seo
-        title="Create your account"
+        title="Create Your Account"
         description="Create a Hopping Deals account to follow local businesses and discover nearby promotions."
         pathname="/auth/register"
         noindex
       />
       <AuthShell
-        title="Create your account"
-        subtitle="Free for shoppers. Save deals and tag the places you love."
+        title="Create Your Account"
+        subtitle="Free for shoppers. Save deals and recommend the businesses you love."
         aside={{
           scene: "bags",
-          eyebrow: "For shoppers",
+          eyebrow: "For Shoppers",
           title: "Never miss a deal from the places around you.",
           points: [
             "Save deals to your profile and come back to them later.",
-            "Tag businesses so our team invites them to post deals.",
+            "Recommend a business so our team can invite it to post deals.",
             "Browse by category, city or the business directory.",
           ],
         }}
         footer={
           <>
             <p>
-              Already have an account? <AuthLink href="/auth/login">Log in</AuthLink>
+              Already have an account? <AuthLink href="/auth/login">Log In</AuthLink>
             </p>
             <Link
               href="/"
@@ -161,7 +162,7 @@ const UserRegister = () => {
       >
         <form onSubmit={handleRegister} className="space-y-5">
             <div className="space-y-2">
-              <Label htmlFor="fullName">Full name</Label>
+              <Label htmlFor="fullName">Full Name</Label>
               <div className="relative">
                 <User className="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
@@ -200,9 +201,8 @@ const UserRegister = () => {
               <Label htmlFor="password">Password</Label>
               <div className="relative">
                 <Lock className="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <Input
+                <PasswordInput
                   id="password"
-                  type="password"
                   autoComplete="new-password"
                   placeholder="At least 6 characters"
                   value={formData.password}
@@ -214,12 +214,11 @@ const UserRegister = () => {
               </div>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="confirmPassword">Confirm password</Label>
+              <Label htmlFor="confirmPassword">Confirm Password</Label>
               <div className="relative">
                 <Lock className="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <Input
+                <PasswordInput
                   id="confirmPassword"
-                  type="password"
                   autoComplete="new-password"
                   placeholder="Repeat password"
                   value={formData.confirmPassword}
@@ -239,7 +238,7 @@ const UserRegister = () => {
             className="w-full"
             disabled={isLoaderActive}
           >
-            {isLoaderActive ? "Creating account…" : "Create account"}
+            {isLoaderActive ? "Creating Account…" : "Create Account"}
           </Button>
         </form>
       </AuthShell>

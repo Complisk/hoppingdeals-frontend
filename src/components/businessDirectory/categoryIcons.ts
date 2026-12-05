@@ -1,0 +1,58 @@
+import {
+  BookOpen,
+  Briefcase,
+  Building,
+  Car,
+  Coffee,
+  Dumbbell,
+  Globe,
+  GraduationCap,
+  HeartPulse,
+  Home,
+  Hotel,
+  Martini,
+  Newspaper,
+  PartyPopper,
+  PawPrint,
+  Plane,
+  ShoppingBag,
+  Sparkles,
+  Store,
+  Ticket,
+  UtensilsCrossed,
+  Wrench,
+  type LucideIcon,
+} from "lucide-react";
+import { normalizeCategorySlug } from "@/constants/categories";
+
+const ICONS: Record<string, LucideIcon> = {
+  restaurants: UtensilsCrossed,
+  food: UtensilsCrossed,
+  "beauty-&-spas": Sparkles,
+  "home-services": Home,
+  "coffee-&-tea": Coffee,
+  "auto-services": Car,
+  pets: PawPrint,
+  shopping: ShoppingBag,
+  retail: ShoppingBag,
+  "general-merchandise-store": ShoppingBag,
+  "online-shopping": Globe,
+  "professional-services": Briefcase,
+  "health-&-medical": HeartPulse,
+  "event-planning-&-services": PartyPopper,
+  "hotels-&-casinos": Hotel,
+  nightlife: Martini,
+  "active-life": Dumbbell,
+  education: GraduationCap,
+  "arts-&-entertainment": Ticket,
+  "publishing-&-books": BookOpen,
+  "travel-&-activities": Plane,
+  airline: Plane,
+  "local-services": Wrench,
+  "real-estate": Building,
+  "mass-media": Newspaper,
+};
+
+/** Stand-in artwork for businesses that haven't uploaded a logo yet. */
+export const getCategoryIcon = (category?: string | null): LucideIcon =>
+  ICONS[normalizeCategorySlug(category)] || Store;

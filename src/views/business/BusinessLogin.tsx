@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Mail, Lock, ArrowLeft, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import AuthShell, { AuthLink } from "@/components/shared/AuthShell";
 import { useAppDispatch, useAppSelector } from "@/hooks/use-redux";
@@ -33,28 +34,28 @@ const BusinessLogin = () => {
   return (
     <>
       <Seo
-        title="Business sign in"
-        description="Sign in to your Hopping Deals business account to manage promotions and campaign performance."
+        title="Business Log In"
+        description="Log in to your Hopping Deals business account to manage promotions and campaign performance."
         pathname="/business/login"
         noindex
       />
       <AuthShell
-        title="Business portal"
-        subtitle="Log in to create deals, manage templates and see how your promotions are doing."
+        title="Business Portal"
+        subtitle="Log in to create promotions, manage templates and see how they’re doing."
         aside={{
           scene: "storefront",
-          eyebrow: "For business owners",
+          eyebrow: "For Business Owners",
           title: "Your deal, in front of the neighbors who’ll use it.",
           points: [
-            "Design a coupon from a template or your own artwork.",
+            "Design a promotion from a template or your own artwork.",
             "Pick the cities and dates it runs.",
-            "See views and who tagged your business.",
+            "See views and who recommended your business.",
           ],
         }}
         footer={
           <>
             <p>
-              New to Hopping Deals? <AuthLink href="/business/register">Create a business account</AuthLink>
+              New to Hopping Deals? <AuthLink href="/business/register">Create a Business Account</AuthLink>
             </p>
             <Link
               href="/"
@@ -68,7 +69,7 @@ const BusinessLogin = () => {
       >
         <form onSubmit={handleLogin} className="space-y-5">
           <div className="space-y-2">
-            <Label htmlFor="email">Business email</Label>
+            <Label htmlFor="email">Business Email</Label>
             <div className="relative">
               <Mail className="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
@@ -97,9 +98,8 @@ const BusinessLogin = () => {
             </div>
             <div className="relative">
               <Lock className="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
+              <PasswordInput
                 id="password"
-                type="password"
                 autoComplete="current-password"
                 placeholder="Your password"
                 value={password}
@@ -133,7 +133,7 @@ const BusinessLogin = () => {
             className="w-full"
             disabled={isLoading}
           >
-            {isLoading ? "Logging in…" : "Log in"}
+            {isLoading ? "Logging in…" : "Log In"}
           </Button>
         </form>
       </AuthShell>

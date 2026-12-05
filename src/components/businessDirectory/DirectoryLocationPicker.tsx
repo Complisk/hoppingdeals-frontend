@@ -118,7 +118,7 @@ const DirectoryLocationPicker = ({
     placesRef.current.getDetails(
       {
         placeId: prediction.place_id,
-        fields: ["geometry"],
+        fields: ["geometry", "types"],
         sessionToken: sessionTokenRef.current,
       },
       (place: any, status: string) => {
@@ -133,6 +133,9 @@ const DirectoryLocationPicker = ({
           lat: location.lat(),
           lng: location.lng(),
           label: String(prediction.description || "Selected place").replace(/, USA$/, ""),
+          broad: (place.types || []).some(
+            (type: string) => type === "administrative_area_level_1" || type === "country",
+          ),
         });
       },
     );
@@ -151,7 +154,7 @@ const DirectoryLocationPicker = ({
         choose({
           lat: position.coords.latitude,
           lng: position.coords.longitude,
-          label: "Your location",
+          label: "Your Location",
         });
       },
       (geoError) => {
@@ -181,10 +184,10 @@ const DirectoryLocationPicker = ({
                 <span className="font-semibold text-foreground">{center.label}</span>
               </>
             ) : (
-              "Set your location"
+              "Choose a City"
             )}
           </span>
-          <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground/80" />
+          <ChevronDown className="h-4 w-4 shrink-0 text-muted-foreground" />
         </button>
       </PopoverTrigger>
 
@@ -192,8 +195,8 @@ const DirectoryLocationPicker = ({
         align="start"
         className="w-[min(22rem,calc(100vw-2rem))] rounded-xl bg-card p-3"
       >
-        <p className="px-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground/80">
-          Search near
+        <p className="px-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          Search Near
         </p>
 
         <button
@@ -207,7 +210,7 @@ const DirectoryLocationPicker = ({
           ) : (
             <LocateFixed className="h-4 w-4 shrink-0 text-primary-light" />
           )}
-          {locating ? "Finding your location..." : "Use my current location"}
+          {locating ? "Finding Your Location..." : "Use My Current Location"}
         </button>
 
         {showSaved && (
@@ -216,7 +219,7 @@ const DirectoryLocationPicker = ({
             onClick={() => choose(saved)}
             className="flex w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm text-foreground/85 transition-colors hover:bg-primary/10 hover:text-primary-light"
           >
-            <MapPin className="h-4 w-4 shrink-0 text-muted-foreground/80" />
+            <MapPin className="h-4 w-4 shrink-0 text-muted-foreground" />
             <span className="min-w-0 truncate">
               Saved location: <span className="font-semibold">{saved.label}</span>
             </span>
@@ -224,7 +227,7 @@ const DirectoryLocationPicker = ({
         )}
 
         <div className="relative mt-2">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/80" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <input
             type="text"
             value={query}
@@ -232,10 +235,10 @@ const DirectoryLocationPicker = ({
             disabled={!mapsReady}
             placeholder={mapsReady ? "Address, city or ZIP code" : "Loading search..."}
             aria-label="Search for a place"
-            className="h-10 w-full rounded-lg border border-border bg-card pl-9 pr-9 text-sm text-foreground placeholder:text-muted-foreground/80 focus:border-primary/70 focus:outline-none focus:ring-2 focus:ring-ring/30 disabled:bg-secondary/40"
+            className="h-10 w-full rounded-lg border border-border bg-card pl-9 pr-9 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary/70 focus:outline-none focus:ring-2 focus:ring-ring/30 disabled:bg-secondary/40"
           />
           {searching && (
-            <Loader2 className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-muted-foreground/80" />
+            <Loader2 className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-muted-foreground" />
           )}
         </div>
 
@@ -255,7 +258,7 @@ const DirectoryLocationPicker = ({
                   onClick={() => handlePredictionSelect(prediction)}
                   className="flex w-full items-start gap-2 rounded-lg px-2 py-2 text-left transition-colors hover:bg-accent/60"
                 >
-                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground/80" />
+                  <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
                   <span className="min-w-0">
                     <span className="block truncate text-sm font-medium text-foreground">
                       {prediction.structured_formatting?.main_text || prediction.description}
@@ -273,7 +276,7 @@ const DirectoryLocationPicker = ({
         )}
 
         {mapsReady && !searching && query.trim() && predictions.length === 0 && (
-          <p className="mt-2 px-2 text-xs text-muted-foreground/80">No places found</p>
+          <p className="mt-2 px-2 text-xs text-muted-foreground">No places found</p>
         )}
 
         {error && (
@@ -292,7 +295,7 @@ const DirectoryLocationPicker = ({
             className="mt-2 flex w-full items-center gap-2 rounded-lg border-t border-border px-2 pb-1 pt-3 text-left text-sm text-muted-foreground transition-colors hover:text-primary-light"
           >
             <X className="h-4 w-4 shrink-0" />
-            Clear location
+            Clear Location
           </button>
         )}
       </PopoverContent>

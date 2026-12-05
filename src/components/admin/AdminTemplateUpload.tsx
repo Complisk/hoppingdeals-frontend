@@ -75,7 +75,7 @@ const AdminTemplateUpload = () => {
       setTemplates(Array.isArray(data) ? data : []);
     } catch (error) {
       toast({
-        title: "Failed to load templates",
+        title: "Failed to Load Templates",
         description:
           error instanceof Error ? error.message : "Please try again shortly",
         variant: "destructive",
@@ -101,7 +101,7 @@ const AdminTemplateUpload = () => {
     // Validate file type and size
     if (!selected.type.startsWith("image/")) {
       toast({
-        title: "Invalid file type",
+        title: "Invalid File Type",
         description: "Only image files are allowed",
         variant: "destructive",
       });
@@ -112,7 +112,7 @@ const AdminTemplateUpload = () => {
 
     if (selected.size > MAX_FILE_SIZE_BYTES) {
       toast({
-        title: "File too large",
+        title: "File Too Large",
         description: `File must be under 10MB (file is ${(selected.size / 1024 / 1024).toFixed(2)}MB)`,
         variant: "destructive",
       });
@@ -138,7 +138,7 @@ const AdminTemplateUpload = () => {
     const token = getAdminToken();
     if (!token) {
       toast({
-        title: "Not authenticated",
+        title: "Not Authenticated",
         description: "Please log in again and retry upload",
         variant: "destructive",
       });
@@ -208,7 +208,7 @@ const AdminTemplateUpload = () => {
             : "Failed to upload image";
 
       toast({
-        title: "Upload failed",
+        title: "Upload Failed",
         description,
         variant: "destructive",
       });
@@ -225,7 +225,7 @@ const AdminTemplateUpload = () => {
     const token = getAdminToken();
     if (!token) {
       toast({
-        title: "Not authenticated",
+        title: "Not Authenticated",
         description: "Please log in again to delete templates",
         variant: "destructive",
       });
@@ -247,13 +247,13 @@ const AdminTemplateUpload = () => {
       }
 
       toast({
-        title: "Template deleted",
+        title: "Template Deleted",
         description: data?.message || "Template deleted successfully",
       });
       await fetchTemplates();
     } catch (error) {
       toast({
-        title: "Delete failed",
+        title: "Delete Failed",
         description:
           error instanceof Error ? error.message : "Failed to delete template",
         variant: "destructive",

@@ -164,7 +164,7 @@ const AdminDashboard = () => {
       icon: MousePointerClick,
     },
     {
-      label: "Click-through rate",
+      label: "Click-through Rate",
       value: `${dashboardData?.engagement?.clickThroughRate || "0"}%`,
       icon: TrendingUp,
     },
@@ -203,8 +203,8 @@ const AdminDashboard = () => {
 
       {/* Status mix */}
       <div className="grid gap-5 lg:grid-cols-2">
-        <StatusBreakdown title="Shopper accounts" segments={userSegments} />
-        <StatusBreakdown title="Promotions by status" segments={promotionSegments} />
+        <StatusBreakdown title="Shopper Accounts" segments={userSegments} />
+        <StatusBreakdown title="Promotions by Status" segments={promotionSegments} />
       </div>
 
       {/* Engagement + auto-approve */}
@@ -243,7 +243,7 @@ const AdminDashboard = () => {
           <div className="hd-panel overflow-hidden p-0">
             <div className="flex items-center justify-between border-b border-border px-5 py-4">
               <h2 className="font-sans text-base font-semibold tracking-tight">
-                Newest shoppers
+                Newest Shoppers
               </h2>
             </div>
             <div className="overflow-x-auto">
@@ -293,7 +293,7 @@ const AdminDashboard = () => {
           <div className="hd-panel overflow-hidden p-0">
             <div className="flex items-center justify-between border-b border-border px-5 py-4">
               <h2 className="font-sans text-base font-semibold tracking-tight">
-                Latest promotions
+                Latest Promotions
               </h2>
             </div>
             <div className="overflow-x-auto">
@@ -346,7 +346,7 @@ function PageTitle() {
   return (
     <div className="relative isolate overflow-hidden rounded-3xl border border-white/10 px-6 py-8 sm:px-8 sm:py-10">
       <SceneBackdrop name="tower" fade="left" compact />
-      <h1 className="text-2xl text-white sm:text-3xl">Platform overview</h1>
+      <h1 className="text-2xl text-white sm:text-3xl">Platform Overview</h1>
       <p className="mt-2 max-w-md text-white/80">
         Accounts, promotions and engagement across Hopping Deals.
       </p>

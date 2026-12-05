@@ -67,9 +67,9 @@ const Photos = ({ initialPhotos }: PhotosProps = {}) => {
       <main className="flex-grow">
         <PageHero
           scene="gallery"
-          title="Photo gallery"
+          title="Photo Gallery"
           description="Screens from the app, how-to guides and promotional materials from the Hopping Deals team."
-          crumbs={[{ label: "Home", href: "/" }, { label: "Photo gallery" }]}
+          crumbs={[{ label: "Home", href: "/" }, { label: "Photo Gallery" }]}
         />
         <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
           {loading ? (
@@ -78,7 +78,7 @@ const Photos = ({ initialPhotos }: PhotosProps = {}) => {
             </div>
           ) : photos.length === 0 ? (
             <div className="hd-empty">
-              <h2 className="text-xl text-foreground">No photos yet</h2>
+              <h2 className="text-xl text-foreground">No Photos Yet</h2>
               <p className="max-w-sm text-sm text-muted-foreground">
                 The gallery is empty for now. Check back soon.
               </p>

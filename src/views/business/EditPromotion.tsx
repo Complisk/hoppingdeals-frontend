@@ -30,6 +30,15 @@ import Spinner from "@/components/shared/Spinner";
 import { normalizeWebsiteUrl } from "@/utils/websiteUrl";
 import { parseDateOnlyToLocal } from "@/utils/dateOnly";
 import type { PromotionImageAsset } from "@/utils/promotionImageUpload";
+import {
+  combineDateAndTime,
+  formatLocalDateOnly,
+  getBrowserTimeZone,
+  getLatestEndDate,
+  getScheduleError,
+  getTimeZoneLabel,
+} from "@/lib/campaignSchedule";
+import { getDurationDays } from "@/constants/plans";
 
 interface TextItem {
   id: string;
@@ -56,27 +65,6 @@ interface ConflictPromotionSchedule {
   stopDate: string;
   stopTime: string;
 }
-
-const formatLocalDateOnly = (date: Date) => {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-};
-
-const combineDateAndTime = (date: Date, time: string) => {
-  const [hoursText, minutesText] = String(time || "").split(":");
-  const hours = Number(hoursText);
-  const minutes = Number(minutesText);
-
-  if (!Number.isInteger(hours) || !Number.isInteger(minutes)) {
-    return null;
-  }
-
-  const combined = new Date(date);
-  combined.setHours(hours, minutes, 0, 0);
-  return Number.isNaN(combined.getTime()) ? null : combined;
-};
 
 const EditPromotion = ({ isVisitor = false }: EditPromotionProps) => {
   const { promotionId } = useParams<{ promotionId: string }>();
@@ -279,6 +267,31 @@ const EditPromotion = ({ isVisitor = false }: EditPromotionProps) => {
     setTemplateColors(null);
   };
 
+  // Date rules apply once the schedule is changed, so older promotions with
+  // longer or past windows can still have their text and design edited.
+  const durationDays = getDurationDays(activeSubscription?.template?.durationMonths);
+  const startDateChanged = Boolean(
+    startDate && formatLocalDateOnly(startDate) !== String(promotion?.runDate || "").slice(0, 10),
+  );
+  const scheduleChanged =
+    startDateChanged ||
+    Boolean(
+      endDate && formatLocalDateOnly(endDate) !== String(promotion?.stopDate || "").slice(0, 10),
+    ) ||
+    runTime.slice(0, 5) !== String(promotion?.runTime || "").slice(0, 5) ||
+    stopTime.slice(0, 5) !== String(promotion?.stopTime || "").slice(0, 5);
+  const scheduleError = scheduleChanged
+    ? getScheduleError({
+        startDate,
+        startTime: runTime,
+        endDate,
+        endTime: stopTime,
+        durationDays,
+        planEndDate: activeSubscription?.endDate,
+        checkStartNotPast: startDateChanged,
+      })
+    : null;
+
   const handleSave = async () => {
     if (!promotionId) {
       toast.error("Promotion ID not found");
@@ -300,7 +313,12 @@ const EditPromotion = ({ isVisitor = false }: EditPromotionProps) => {
         endDate && stopTime ? combineDateAndTime(endDate, stopTime) : null;
 
       if (!startLocalDateTime || !endLocalDateTime) {
-        toast.error("Please provide valid start/end date and time");
+        toast.error("Please provide a valid start and end date and time.");
+        return;
+      }
+
+      if (scheduleError) {
+        toast.error(scheduleError);
         return;
       }
 
@@ -320,8 +338,7 @@ const EditPromotion = ({ isVisitor = false }: EditPromotionProps) => {
         runDate: formatLocalDateOnly(startLocalDateTime),
         stopDate: formatLocalDateOnly(endLocalDateTime),
         scheduleEnabled: activeSubscription ? scheduleEnabled : false,
-        scheduleTimezone:
-          Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
+        scheduleTimezone: getBrowserTimeZone(),
         states: dedupeBy(editedStates, stateKey),
         cities: dedupeBy(editedCities, cityKey),
       };
@@ -547,12 +564,6 @@ const EditPromotion = ({ isVisitor = false }: EditPromotionProps) => {
 
       {/* Step 1: Template Selection */}
       <section className="bg-card rounded-2xl border border-border p-4 sm:p-6">
-        <div className="mb-6">
-          <h3 className="font-semibold text-lg">Select or Upload Image</h3>
-          <p className="text-sm text-muted-foreground mt-1">
-            Choose from predefined templates or upload your custom image
-          </p>
-        </div>
         <TemplateSelector
           selectedTemplate={selectedTemplate}
           customImage={customImage}
@@ -566,12 +577,6 @@ const EditPromotion = ({ isVisitor = false }: EditPromotionProps) => {
 
       {/* Step 3: Text Customizer */}
       <section className="bg-card rounded-2xl border border-border p-4 sm:p-6">
-        <div className="mb-6">
-          <h3 className="font-semibold text-lg">Customize Text</h3>
-          <p className="text-sm text-muted-foreground mt-1">
-            Add, edit, and position text on your promotion
-          </p>
-        </div>
         <TextCustomizer
           selectedTemplate={selectedTemplate}
           customImage={customImage}
@@ -635,7 +640,7 @@ const EditPromotion = ({ isVisitor = false }: EditPromotionProps) => {
       <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="lg:col-span-2 rounded-lg border border-border bg-muted/30 px-4 py-3">
           <label className="flex items-center justify-between gap-3">
-            <span className="text-sm font-medium">Enable Auto Schedule</span>
+            <span className="text-sm font-medium">Enable Automatic Scheduling</span>
             <input
               type="checkbox"
               checked={scheduleEnabled}
@@ -646,15 +651,17 @@ const EditPromotion = ({ isVisitor = false }: EditPromotionProps) => {
           </label>
           <p className="mt-2 text-xs text-muted-foreground">
             {!activeSubscription
-              ? "Auto schedule is disabled until you have an active subscription."
-              : "If enabled, this promotion will auto-activate and auto-expire by schedule."}
+              ? "Automatic scheduling is available once you have an active campaign plan."
+              : "When enabled, your promotion automatically starts and ends at the selected dates and times."}
+          </p>
+          <p className="mt-2 text-xs text-muted-foreground">
+            Times are in your time zone: <strong>{getTimeZoneLabel(startDate || undefined)}</strong>.
+            Campaigns can run for up to {durationDays} days.
           </p>
         </div>
 
         <div className="p-6 border rounded-2xl">
-          <h4 className="font-semibold mb-4">Start</h4>
-
-          <Label>Date</Label>
+          <Label>Promotion Start Date</Label>
           <DatePicker
             selected={startDate}
             onChange={(date) => setStartDate(date as Date)}
@@ -663,31 +670,28 @@ const EditPromotion = ({ isVisitor = false }: EditPromotionProps) => {
               parseDateOnlyToLocal(activeSubscription?.endDate) || undefined
             }
             className="w-full rounded-lg border border-border p-2 bg-background text-foreground focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
-            placeholderText="Select end date"
+            placeholderText="Select start date"
             dateFormat="MMM dd, yyyy"
             calendarClassName="!bg-card !border-border !text-foreground"
             wrapperClassName="w-full"
           />
 
-          <Label className="mt-4 block">Time</Label>
+          <Label className="mt-4 block">Start Time</Label>
           <Input
             type="time"
+            aria-label="Start time"
             value={runTime}
             onChange={(e) => setRunTime(e.target.value)}
           />
         </div>
 
         <div className="p-6 border rounded-2xl">
-          <h4 className="font-semibold mb-4">End</h4>
-
-          <Label>Date</Label>
+          <Label>Promotion End Date</Label>
           <DatePicker
             selected={endDate}
             onChange={(date) => setEndDate(date as Date)}
             minDate={startDate || new Date()}
-            maxDate={
-              parseDateOnlyToLocal(activeSubscription?.endDate) || undefined
-            }
+            maxDate={getLatestEndDate(startDate, durationDays, activeSubscription?.endDate)}
             className="w-full rounded-lg border border-border p-2 bg-background text-foreground focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
             placeholderText="Select end date"
             dateFormat="MMM dd, yyyy"
@@ -695,14 +699,20 @@ const EditPromotion = ({ isVisitor = false }: EditPromotionProps) => {
             wrapperClassName="w-full"
           />
 
-          <Label className="mt-4 block">Time</Label>
+          <Label className="mt-4 block">End Time</Label>
           <Input
             type="time"
+            aria-label="End time"
             value={stopTime}
             onChange={(e) => setStopTime(e.target.value)}
           />
         </div>
       </section>
+      {scheduleError ? (
+        <p role="alert" className="rounded-lg border border-warning/40 bg-warning/10 px-4 py-3 text-sm text-warning">
+          {scheduleError}
+        </p>
+      ) : null}
       {/* Action Buttons */}
       <div className="sticky bottom-0 flex flex-col gap-3 border-t border-border bg-background pt-4 sm:flex-row sm:justify-end">
         <Button
@@ -715,7 +725,7 @@ const EditPromotion = ({ isVisitor = false }: EditPromotionProps) => {
         </Button>
         <Button
           onClick={handleSave}
-          disabled={saving || uploadingImage || !customImage}
+          disabled={saving || uploadingImage || !customImage || Boolean(scheduleError)}
           className="w-full gap-2 sm:w-auto"
         >
           {saving ? (

@@ -64,9 +64,9 @@ const SubscriptionSuccess = () => {
             transition={{ delay: 0.4, duration: 0.5 }}
             className="space-y-2"
           >
-            <h1 className="text-3xl text-foreground">Subscription confirmed</h1>
+            <h1 className="text-3xl text-foreground">Campaign Plan Confirmed</h1>
             <p className="text-muted-foreground text-lg">
-              Your subscription has been activated successfully
+              Your campaign plan is now active.
             </p>
           </motion.div>
 
@@ -103,7 +103,7 @@ const SubscriptionSuccess = () => {
             className="space-y-3"
           >
             <p className="text-sm text-muted-foreground">
-              Your subscription features are now available in your dashboard.
+              Your plan’s features are now available in your dashboard.
               You can start using all included features immediately.
             </p>
 
@@ -119,7 +119,7 @@ const SubscriptionSuccess = () => {
                   <Spinner className="h-4 w-4 animate-spin"  />
                 ) : (
                   <>
-                    Go to dashboard
+                    Go to Dashboard
                     <ArrowRight className="h-4 w-4 ml-2" />
                   </>
                 )}

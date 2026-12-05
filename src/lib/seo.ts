@@ -1,9 +1,11 @@
+import { formatCategoryLabel } from "@/constants/categories";
+
 export const SITE_NAME = "Hopping Deals";
 export const SITE_URL = "https://www.hoppingdeals.world";
 export const DEFAULT_OG_IMAGE = `${SITE_URL}/logo.png`;
-export const DEFAULT_TITLE = "Hopping Deals | Coupons from local businesses near you";
+export const DEFAULT_TITLE = "Hopping Deals | Local Business Promotions and Deals";
 export const DEFAULT_DESCRIPTION =
-  "Find local coupons, business promotions, flash deals, and limited-time offers near you. Browse restaurants, beauty, services, shopping, and more on Hopping Deals.";
+  "Discover coupons and promotions directly from local businesses. Browse deals on restaurants, beauty, auto services, shopping, and more near you.";
 export const DEFAULT_KEYWORDS = [
   "hopping deals",
   "local coupons",
@@ -55,5 +57,11 @@ export const formatCategoryName = (slug?: string) => {
     return "Category";
   }
 
-  return slug.replace(/-/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
+  let decoded = slug;
+  try {
+    decoded = decodeURIComponent(slug);
+  } catch {
+    // keep the raw slug
+  }
+  return formatCategoryLabel(decoded);
 };

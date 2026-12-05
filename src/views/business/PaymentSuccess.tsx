@@ -58,7 +58,7 @@ const PaymentSuccess = () => {
             className="space-y-2"
           >
             <h1 className="text-3xl text-foreground">
-              Payment received
+              Payment Received
             </h1>
             <p className="text-lg text-muted-foreground">
               Your promotion has been created and payment is confirmed.

@@ -43,7 +43,7 @@ const Header = () => {
               href="/business/login"
               className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
             >
-              Business Sign-in
+              Business Log In
             </Link>
           </nav>
 
@@ -108,7 +108,7 @@ const Header = () => {
                   className="block px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground"
                   onClick={() => setMobileMenuOpen(false)}
                 >
-                  Business Sign-in
+                  Business Log In
                 </Link>
               </div>
             </motion.div>

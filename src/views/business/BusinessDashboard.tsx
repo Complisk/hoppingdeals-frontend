@@ -2,6 +2,7 @@
 import {
   AlertCircle,
   CreditCard,
+  ImagePlus,
   Layers,
   Plus,
 
@@ -134,7 +135,7 @@ const BusinessDashboard = () => {
   const handleActivate = async (e: any, promotionId: string) => {
     e.stopPropagation();
     if (!hasActiveSubscription) {
-      toast.info("You need an active subscription to activate promotions.");
+      toast.info("You need an active campaign plan to activate promotions.");
       return;
     }
     try {
@@ -167,7 +168,7 @@ const BusinessDashboard = () => {
   const handleUseTemplate = (template: BusinessPromotionTemplate) => {
     if (!hasActiveSubscription) {
       toast.info(
-        "You can save templates now. Subscribe first to use templates in promotion creation.",
+        "You can save templates now. Choose a campaign plan to use them in a promotion.",
       );
       router.push("/business/subscription");
       return;
@@ -215,17 +216,35 @@ const BusinessDashboard = () => {
           <Button asChild variant="glass">
             <Link href="/business/promotion-templates/create">
               <Layers className="h-4 w-4" />
-              New template
+              New Template
             </Link>
           </Button>
           <Button asChild variant="hero">
             <Link href="/business/create-promotion">
               <Plus className="h-4 w-4" />
-              Create promotion
+              Create Promotion
             </Link>
           </Button>
         </div>
       </div>
+
+      {business && !(business as { logoUrl?: string | null }).logoUrl && (
+        <section className="hd-panel flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+          <div className="space-y-1">
+            <p className="flex items-center gap-2 text-sm font-semibold text-white">
+              <ImagePlus className="h-4 w-4 text-gold" />
+              Add Your Business Logo
+            </p>
+            <p className="text-sm text-foreground/80">
+              Your logo replaces the single letter shown next to your business in the
+              directory and on your public page.
+            </p>
+          </div>
+          <Button asChild variant="outline">
+            <Link href="/business/profile">Upload Logo</Link>
+          </Button>
+        </section>
+      )}
 
       {!hasActiveSubscription && (
         <section className="rounded-2xl border border-warning/40 bg-warning/10 p-4 sm:p-5">
@@ -233,24 +252,24 @@ const BusinessDashboard = () => {
             <div className="space-y-1">
               <p className="flex items-center gap-2 text-sm font-semibold text-warning">
                 <AlertCircle className="h-4 w-4" />
-                No active subscription
+                No Active Campaign Plan
               </p>
               <p className="text-sm text-foreground/80">
                 Your free business page lets you design banner templates now.
-                Subscribe when you’re ready to run a live promotion.
+                Choose a campaign plan when you’re ready to launch a promotion.
               </p>
             </div>
             <div className="flex flex-col gap-2 sm:flex-row">
               <Button asChild variant="outline" className="border-warning/40">
                 <Link href="/business/promotion-templates/create">
                   <Plus className="mr-2 h-4 w-4" />
-                  Create template
+                  Create Template
                 </Link>
               </Button>
               <Button asChild>
                 <Link href="/business/subscription">
                   <CreditCard className="mr-2 h-4 w-4" />
-                  Subscribe
+                  Choose a Plan
                 </Link>
               </Button>
             </div>
@@ -268,22 +287,22 @@ const BusinessDashboard = () => {
           <>
             <StatCard
               icon={Layers}
-              label="Total promotions"
+              label="Total Promotions"
               value={dashboard?.stats?.totalPromotions || 0}
             />
             <StatCard
               icon={TrendingUp}
-              label="Running now"
+              label="Running Now"
               value={dashboard?.stats?.activePromotions || 0}
             />
             <StatCard
               icon={Users}
-              label="Tagged by shoppers"
+              label="Recommendations"
               value={dashboard?.stats?.taggedByUsers || 0}
               onClick={() => {
                 if (!hasPlaceId) {
                   toast.info(
-                    "Your business is not listed on Google Maps. Please update your business profile with a Google Place ID to see who tagged your business."
+                    "Your business is not listed on Google Maps. Please update your business profile with a Google Place ID to see who recommended your business."
                   );
                   return;
                 }
@@ -300,7 +319,7 @@ const BusinessDashboard = () => {
       <section>
         <h2 className="mb-4 flex flex-wrap items-center gap-3 text-lg sm:text-xl">
           <span className="hd-sparkle" aria-hidden="true" />
-          Promotion intensity and momentum
+          Promotion Intensity and Momentum
         </h2>
 
         {loading ? (
@@ -327,7 +346,7 @@ const BusinessDashboard = () => {
             {/* -------- Momentum -------- */}
             <div className="hd-panel flex flex-col items-center p-6 text-center">
               <div className="mb-4 flex w-full items-center justify-between">
-                <h3 className="font-medium">Overall momentum</h3>
+                <h3 className="font-medium">Overall Momentum</h3>
                 <Zap className="h-5 w-5 text-gold" />
               </div>
 
@@ -371,7 +390,7 @@ const BusinessDashboard = () => {
         <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <h2 className="flex flex-wrap items-center gap-3 text-lg sm:text-xl">
             <span className="hd-sparkle" aria-hidden="true" />
-            Saved templates
+            Saved Templates
           </h2>
           <Button asChild variant="outline">
             <Link href="/business/promotion-templates/create">
@@ -439,7 +458,7 @@ const BusinessDashboard = () => {
                       title={
                         hasActiveSubscription
                           ? "Use this template"
-                          : "Subscription required before using template"
+                          : "Choose a campaign plan before using this template"
                       }
                     >
                       <Wand2 className="mr-1 h-4 w-4" />
@@ -452,7 +471,7 @@ const BusinessDashboard = () => {
           </div>
         ) : (
           <div className="hd-empty">
-            <h3 className="font-semibold">No saved templates yet</h3>
+            <h3 className="font-semibold">No Saved Templates Yet</h3>
             <p className="max-w-sm text-sm text-muted-foreground">
               Create templates now and reuse them when you launch promotions.
             </p>
@@ -470,7 +489,7 @@ const BusinessDashboard = () => {
       <section>
         <h2 className="mb-4 flex flex-wrap items-center gap-3 text-lg sm:text-xl">
           <span className="hd-sparkle" aria-hidden="true" />
-          Recent promotions
+          Recent Promotions
         </h2>
 
         {loading ? (
@@ -493,17 +512,17 @@ const BusinessDashboard = () => {
                 onDeactivate={handleDeactivate}
                 actioningId={actioningId}
                 activateDisabled={!hasActiveSubscription}
-                activateDisabledReason="Active subscription required to activate promotions"
+                activateDisabledReason="An active campaign plan is required to activate promotions"
               />
             ))}
           </div>
         ) : (
           <div className="hd-empty">
-            <h3 className="font-semibold">No promotions yet</h3>
+            <h3 className="font-semibold">No Promotions Yet</h3>
             <p className="max-w-md text-sm text-muted-foreground">
               {hasActiveSubscription
                 ? "Create your first promotion to build momentum."
-                : "You need an active subscription to create promotions. You can still create templates now and use them later."}
+                : "You need an active campaign plan to launch promotions. You can still create templates now and use them later."}
             </p>
             <div className="flex flex-col gap-2 sm:flex-row sm:justify-center">
               {!hasActiveSubscription && (
@@ -522,7 +541,7 @@ const BusinessDashboard = () => {
                       : "/business/subscription"
                   }
                 >
-                  {hasActiveSubscription ? "Create Promotion" : "Subscribe"}
+                  {hasActiveSubscription ? "Create Promotion" : "Choose a Plan"}
                 </Link>
               </Button>
             </div>
@@ -540,7 +559,7 @@ const BusinessDashboard = () => {
       <Dialog open={taggersOpen} onOpenChange={setTaggersOpen}>
         <DialogContent className="sm:max-w-2xl">
           <DialogHeader>
-            <DialogTitle>Who tagged your business</DialogTitle>
+            <DialogTitle>Who Recommended Your Business</DialogTitle>
           </DialogHeader>
 
           {taggersLoading ? (
@@ -549,7 +568,7 @@ const BusinessDashboard = () => {
             </div>
           ) : taggers.length === 0 ? (
             <div className="py-10 text-center text-muted-foreground">
-              No tags yet.
+              No recommendations yet.
             </div>
           ) : (
             <div className="space-y-2 max-h-[60vh] overflow-auto pr-1">

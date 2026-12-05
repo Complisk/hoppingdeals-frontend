@@ -61,7 +61,7 @@ const AdminSupportMessages = () => {
       await downloadSupportMessagesCsv({ search, senderType });
     } catch (e: any) {
       toast({
-        title: "Export failed",
+        title: "Export Failed",
         description: e?.message || "Could not download CSV",
         variant: "destructive",
       });

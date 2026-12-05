@@ -26,6 +26,8 @@ export interface RegisterBusinessPayload {
   password: string;
   phone?: string;
   categories: string[]; // Updated: array of max 2 categories
+  /** "online-ecommerce" for businesses without a storefront */
+  businessType?: string;
   personName?: string;
   businessAddress?: string;
   placeId?: string;

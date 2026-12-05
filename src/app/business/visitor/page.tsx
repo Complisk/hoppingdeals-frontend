@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import BusinessVisitor from "@/views/business/BusinessVisitor";
 
 export const metadata: Metadata = {
-  title: "Business visitor",
+  title: "Business Visitor",
   robots: { index: false, follow: false },
 };
 

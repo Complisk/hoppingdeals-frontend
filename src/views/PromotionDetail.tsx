@@ -27,6 +27,7 @@ import {
   getDealDescription,
   getDealPrimaryCategory,
 } from "@/lib/deal";
+import { trackDeal } from "@/lib/trackDeal";
 import { toast } from "react-toastify";
 
 const formatDate = (value?: string) => {
@@ -61,7 +62,12 @@ const PromotionDetail = () => {
           `${process.env.NEXT_PUBLIC_API_BASE_URL}/promotions/${encodeURIComponent(id)}`,
         );
         const data = res.ok ? await res.json() : null;
-        if (mounted) setPromotion(data?.promotion || data?.data || null);
+        // The API returns the promotion itself; older shapes wrapped it.
+        const found = data?.promotion || data?.data || (data?.id ? data : null);
+        if (mounted) {
+          setPromotion(found);
+          trackDeal(found?.id, "view");
+        }
       } catch {
         if (mounted) setPromotion(null);
       } finally {
@@ -105,7 +111,7 @@ const PromotionDetail = () => {
           className="group mb-8 inline-flex items-center gap-2 text-sm text-muted-foreground transition-colors hover:text-gold"
         >
           <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
-          Back to all deals
+          Back to All Deals
         </Link>
 
         {loading ? (
@@ -115,14 +121,14 @@ const PromotionDetail = () => {
         ) : !promotion ? (
           <div className="hd-empty mx-auto max-w-xl">
             <h1 className="text-2xl text-foreground">
-              This deal isn’t available
+              This Deal Isn’t Available
             </h1>
             <p className="max-w-sm text-sm text-muted-foreground">
               It may have ended or been taken down by the business. Browse
               what’s running near you instead.
             </p>
             <Button asChild className="mt-2">
-              <Link href="/">See current deals</Link>
+              <Link href="/">See Current Deals</Link>
             </Button>
           </div>
         ) : (
@@ -164,7 +170,7 @@ const PromotionDetail = () => {
                   )}
                 </span>
                 <h1 className="text-2xl text-foreground sm:text-3xl">
-                  {businessName || "Local deal"}
+                  {businessName || "Local Deal"}
                 </h1>
               </div>
 
@@ -211,16 +217,21 @@ const PromotionDetail = () => {
               <div className="flex flex-wrap gap-3">
                 {websiteUrl ? (
                   <Button asChild size="lg">
-                    <a href={websiteUrl} target="_blank" rel="noopener noreferrer">
+                    <a
+                      href={websiteUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => trackDeal(promotion.id, "click")}
+                    >
                       <Globe className="h-4 w-4" />
-                      Visit website
+                      Visit Website
                       <ExternalLink className="h-3.5 w-3.5" />
                     </a>
                   </Button>
                 ) : null}
                 <Button variant="outline" size="lg" onClick={handleShare}>
                   <Share2 className="h-4 w-4" />
-                  Share deal
+                  Share Deal
                 </Button>
               </div>
             </div>

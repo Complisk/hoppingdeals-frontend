@@ -13,7 +13,7 @@ const PromotionGrid = () => {
 
   return (
     <section className="mb-16">
-      <h2 className="text-2xl font-bold mb-6">Promotions for you</h2>
+      <h2 className="text-2xl font-bold mb-6">Promotions for You</h2>
 
       <div className="border-4 border-black p-4">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

@@ -62,17 +62,17 @@ const ForgotPassword = () => {
   return (
     <>
       <Seo
-        title="Forgot password"
+        title="Forgot Password"
         description="Request a secure password reset link for your Hopping Deals account."
         pathname={location.pathname}
         noindex
       />
       <AuthShell
-        title="Reset your password"
+        title="Reset Your Password"
         subtitle={`Enter the email on your ${accountType} account and we’ll send you a reset link.`}
         aside={{
           scene: "orbit",
-          eyebrow: "Account recovery",
+          eyebrow: "Account Recovery",
           title: "Back in within a minute.",
           points: [
             "The reset link works once, then expires.",
@@ -83,7 +83,7 @@ const ForgotPassword = () => {
         footer={
           <>
             <p>
-              Remembered it? <AuthLink href={loginPath}>Back to log in</AuthLink>
+              Remembered it? <AuthLink href={loginPath}>Back to Log In</AuthLink>
             </p>
             <p>
               Need an account? <AuthLink href={registerPath}>Register</AuthLink>
@@ -121,7 +121,7 @@ const ForgotPassword = () => {
             className="w-full"
             disabled={isSubmitting}
           >
-            {isSubmitting ? "Sending…" : "Send reset link"}
+            {isSubmitting ? "Sending…" : "Send Reset Link"}
           </Button>
         </form>
 

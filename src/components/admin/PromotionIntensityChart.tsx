@@ -156,10 +156,10 @@ const PromotionIntensityChart: React.FC<PromotionIntensityChartProps> = ({
 
       <div className="flex items-end justify-center gap-8 md:gap-12 flex-wrap">
         {/* Weekly Bar - Last 7 days */}
-        <IntensityBar label="Last 7 days" level={weeklyLevel} />
+        <IntensityBar label="Last 7 Days" level={weeklyLevel} />
 
         {/* Monthly Bar - Last 30 days */}
-        <IntensityBar label="Last 30 days" level={monthlyLevel} />
+        <IntensityBar label="Last 30 Days" level={monthlyLevel} />
 
         {/* Overall Momentum Bar - Larger */}
         {/* <IntensityBar

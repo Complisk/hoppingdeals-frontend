@@ -91,7 +91,7 @@ const AdminBusinesses = () => {
         console.error("Error fetching subscription templates:", error);
         toast({
           title: "Error",
-          description: "Failed to fetch subscription templates",
+          description: "Failed to fetch campaign plans",
           variant: "destructive",
         });
       } finally {
@@ -145,12 +145,12 @@ const AdminBusinesses = () => {
         limit: exportLimit,
       });
       toast({
-        title: "Export completed",
+        title: "Export Completed",
         description: `Business CSV file downloaded (${Math.max(1, Number(exportLimit) || 1)} rows requested)`,
       });
     } catch (error: any) {
       toast({
-        title: "Export failed",
+        title: "Export Failed",
         description: error?.message || "Could not export businesses",
         variant: "destructive",
       });
@@ -364,7 +364,7 @@ const AdminBusinesses = () => {
                   <th className="p-4">Business</th>
                   <th className="p-4">Email</th>
                   <th className="p-4">Status</th>
-                  <th className="p-4">Subscription</th>
+                  <th className="p-4">Campaign Plan</th>
                   <th className="p-4">Auto-Approve</th>
                   <th className="p-4">Created</th>
                   <th className="p-4">Actions</th>
@@ -664,15 +664,15 @@ const AdminBusinesses = () => {
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Manage Subscription</DialogTitle>
+            <DialogTitle>Manage Campaign Plan</DialogTitle>
             <DialogDescription>
-              Add or extend a subscription for {selectedBusiness?.name}
+              Add or extend a campaign plan for {selectedBusiness?.name}
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4">
             <div className="rounded-lg border border-border bg-secondary/30 p-3">
-              <p className="text-sm font-medium">Current Active Subscription</p>
+              <p className="text-sm font-medium">Current Active Plan</p>
               <p className="text-xs text-muted-foreground mt-1">
                 {selectedBusiness?.activeSubscription?.endDate
                   ? `${
@@ -703,7 +703,7 @@ const AdminBusinesses = () => {
               </div>
             ) : (
               <div>
-                <p className="text-sm font-medium mb-2">Template</p>
+                <p className="text-sm font-medium mb-2">Campaign Plan</p>
                 <Select
                   value={selectedTemplateId}
                   onValueChange={(value) => setSelectedTemplateId(value)}
@@ -713,8 +713,8 @@ const AdminBusinesses = () => {
                     <SelectValue
                       placeholder={
                         templatesLoading
-                          ? "Loading templates..."
-                          : "Select subscription template"
+                          ? "Loading plans..."
+                          : "Select a campaign plan"
                       }
                     />
                   </SelectTrigger>

@@ -4,7 +4,7 @@ import SubscriptionSuccess from "@/views/business/SubscriptionSuccess";
 import PageLoader from "@/app/_components/Loader";
 
 export const metadata: Metadata = {
-  title: "Subscription confirmed",
+  title: "Campaign Plan Confirmed",
   robots: { index: false, follow: false },
 };
 

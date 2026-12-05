@@ -69,7 +69,7 @@ const PromotionLocationEditor = ({
     if (enforceExistingStatesOnly) {
       if (lockedStateLimit === 0) {
         toast({
-          title: "State edit locked",
+          title: "State Edit Locked",
           description:
             "This promotion has no existing states, so you cannot add states in edit mode.",
           variant: "destructive",
@@ -96,7 +96,7 @@ const PromotionLocationEditor = ({
     if (enforceExistingStatesOnly) {
       if (lockedStateLimit > 0 && states.length + 1 > lockedStateLimit) {
         toast({
-          title: "State limit reached",
+          title: "State Limit Reached",
           description: `You can keep up to ${lockedStateLimit} states on this promotion.`,
           variant: "destructive",
         });
@@ -104,7 +104,7 @@ const PromotionLocationEditor = ({
       }
     } else if (maxStates > 0 && states.length + 1 > maxStates) {
       toast({
-        title: "State limit reached",
+        title: "State Limit Reached",
         description: `You can add up to ${maxStates} states on this promotion.`,
         variant: "destructive",
       });
@@ -145,7 +145,7 @@ const PromotionLocationEditor = ({
 
     if (maxCities > 0 && cities.length + 1 > maxCities) {
       toast({
-        title: "City limit reached",
+        title: "City Limit Reached",
         description: `You can add up to ${maxCities} cities on this promotion.`,
         variant: "destructive",
       });

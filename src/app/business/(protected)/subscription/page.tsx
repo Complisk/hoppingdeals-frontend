@@ -4,7 +4,7 @@ import SubscriptionPage from "@/views/business/SubscriptionPage";
 import PageLoader from "@/app/_components/Loader";
 
 export const metadata: Metadata = {
-  title: "Subscription",
+  title: "Campaign Plans",
   robots: { index: false, follow: false },
 };
 

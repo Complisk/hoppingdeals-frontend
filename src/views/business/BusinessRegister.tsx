@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -40,6 +41,7 @@ const BusinessRegister = () => {
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState<any>("");
   const [personName, setPersonName] = useState("");
+  const [isOnlineOnly, setIsOnlineOnly] = useState(false);
   const [businessAddress, setBusinessAddress] = useState("");
   const [manualBusinessLocation, setManualBusinessLocation] = useState("");
   const [businessPlaceId, setBusinessPlaceId] = useState<string>("");
@@ -60,7 +62,9 @@ const BusinessRegister = () => {
 
   // Filter categories based on search
   const filteredCategories = BUSINESS_CATEGORIES.filter((category) =>
-    category.toLowerCase().includes(categorySearch.toLowerCase()),
+    `${category} ${formatCategoryLabel(category)}`
+      .toLowerCase()
+      .includes(categorySearch.toLowerCase()),
   );
 
   // Handle keyboard navigation in category dropdown
@@ -125,7 +129,7 @@ const BusinessRegister = () => {
       return;
     }
 
-    if (!hasGoogleBusinessSelection && !trimmedManualBusinessLocation) {
+    if (!isOnlineOnly && !hasGoogleBusinessSelection && !trimmedManualBusinessLocation) {
       toast.error(
         "Please select your business from Google or enter your business location manually.",
       );
@@ -133,6 +137,7 @@ const BusinessRegister = () => {
     }
 
     if (
+      !isOnlineOnly &&
       hasGoogleBusinessSelection &&
       (businessLat === null || businessLng === null)
     ) {
@@ -168,9 +173,12 @@ const BusinessRegister = () => {
     try {
       const browserTimezone =
         Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
-      const resolvedBusinessAddress = hasGoogleBusinessSelection
-        ? businessAddress
-        : trimmedManualBusinessLocation;
+      const useGooglePlace = !isOnlineOnly && hasGoogleBusinessSelection;
+      const resolvedBusinessAddress = isOnlineOnly
+        ? undefined
+        : hasGoogleBusinessSelection
+          ? businessAddress
+          : trimmedManualBusinessLocation;
       const response = await registerBusiness(dispatch, {
         name: businessName,
         email,
@@ -179,13 +187,10 @@ const BusinessRegister = () => {
         categories: selectedCategories.map(normalizeCategory),
         personName,
         businessAddress: resolvedBusinessAddress,
-        placeId: hasGoogleBusinessSelection ? businessPlaceId : undefined,
-        lat: hasGoogleBusinessSelection
-          ? (businessLat ?? undefined)
-          : undefined,
-        lng: hasGoogleBusinessSelection
-          ? (businessLng ?? undefined)
-          : undefined,
+        businessType: isOnlineOnly ? "online-ecommerce" : undefined,
+        placeId: useGooglePlace ? businessPlaceId : undefined,
+        lat: useGooglePlace ? (businessLat ?? undefined) : undefined,
+        lng: useGooglePlace ? (businessLng ?? undefined) : undefined,
         timezone: browserTimezone,
       });
 
@@ -207,18 +212,18 @@ const BusinessRegister = () => {
   return (
     <>
       <Seo
-        title="Business registration"
+        title="Business Registration"
         description="Create a business account on Hopping Deals to publish local promotions and manage campaigns."
         pathname="/business/register"
         noindex
       />
       <AuthShell
         wide
-        title="Register your business"
-        subtitle="Create a free business page now. Subscribe when you’re ready to run a live deal."
+        title="Register Your Business"
+        subtitle="Create a free business page now. Choose a campaign plan when you’re ready to launch a promotion."
         aside={{
           scene: "launch",
-          eyebrow: "For business owners",
+          eyebrow: "For Business Owners",
           title: "Launch a local deal without an ad agency.",
           points: [
             "Flat-fee promotions. No bidding, no commission.",
@@ -229,7 +234,7 @@ const BusinessRegister = () => {
         footer={
           <>
             <p>
-              Already registered? <AuthLink href="/business/login">Log in to the business portal</AuthLink>
+              Already registered? <AuthLink href="/business/login">Log in to the Business Portal</AuthLink>
             </p>
             <Link
               href="/"
@@ -245,7 +250,7 @@ const BusinessRegister = () => {
             {/* Business Category Selection - Select Dropdown (Max 2) */}
             <div className="space-y-2">
               <Label htmlFor="categories">
-                Business categories (up to 2)
+                Business Categories (Up to 2)
               </Label>
               <div className="space-y-2">
                 {/* Display selected categories as badges */}
@@ -358,14 +363,7 @@ const BusinessRegister = () => {
                                 )}
                               </div>
                               <span className="flex-1">
-                                {category
-                                  ?.split("-") // split by '-'
-                                  ?.map(
-                                    (word) =>
-                                      word.charAt(0).toUpperCase() +
-                                      word.slice(1),
-                                  ) // capitalize first letter
-                                  ?.join(" ")}
+                                {formatCategoryLabel(category)}
                               </span>
                               {keyboardNavIndex === index && (
                                 <span className="text-xs text-muted-foreground">
@@ -388,7 +386,7 @@ const BusinessRegister = () => {
 
             {/* Business Info */}
             <div className="space-y-2">
-              <Label htmlFor="businessName">Business name</Label>
+              <Label htmlFor="businessName">Business Name</Label>
               <div className="relative">
                 <Building2 className="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
@@ -405,7 +403,7 @@ const BusinessRegister = () => {
 
             {/* Contact Person Name */}
             <div className="space-y-2">
-              <Label htmlFor="personName">Contact name</Label>
+              <Label htmlFor="personName">Contact Name</Label>
               <div className="relative">
                 <Users className="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
@@ -420,9 +418,27 @@ const BusinessRegister = () => {
               </div>
             </div>
 
+            <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-border bg-secondary/30 p-3">
+              <input
+                type="checkbox"
+                checked={isOnlineOnly}
+                onChange={(e) => setIsOnlineOnly(e.target.checked)}
+                disabled={isLoading}
+                className="mt-0.5 h-4 w-4 accent-[hsl(var(--gold))]"
+              />
+              <span>
+                <span className="block text-sm font-medium">This Is an Online-Only Business</span>
+                <span className="block text-xs text-muted-foreground">
+                  No storefront. You’ll be listed as an Online Business instead of a map pin.
+                </span>
+              </span>
+            </label>
+
+            {isOnlineOnly ? null : (
+              <>
             {/* Google Business Match */}
             <div className="space-y-2">
-              <Label>Find your business on Google</Label>
+              <Label>Find Your Business on Google</Label>
               <BusinessSearchInput
                 onSelectBusiness={(place) => {
                   setBusinessPlaceId(place.placeId);
@@ -459,7 +475,7 @@ const BusinessRegister = () => {
 
             <div className="space-y-2">
               <Label htmlFor="manualBusinessLocation">
-                Not on Google? Enter your business location
+                Not on Google? Enter Your Business Location
               </Label>
               <div className="relative">
                 <MapPin className="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -476,6 +492,8 @@ const BusinessRegister = () => {
                 Use this if your business is not available in Google search.
               </p>
             </div>
+              </>
+            )}
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2">
@@ -495,7 +513,7 @@ const BusinessRegister = () => {
                 </div>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="phone">Phone (optional)</Label>
+                <Label htmlFor="phone">Phone (Optional)</Label>
                 <div className="relative flex h-11 w-full items-center rounded-xl border border-input bg-secondary/60 py-2 pl-3.5 pr-1 text-sm transition-colors focus-within:border-gold/60 focus-within:ring-2 focus-within:ring-ring/40">
                   <PhoneInput
                     international
@@ -514,9 +532,8 @@ const BusinessRegister = () => {
                 <Label htmlFor="password">Password</Label>
                 <div className="relative">
                   <Lock className="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                  <Input
+                  <PasswordInput
                     id="password"
-                    type="password"
                     placeholder="••••••••"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
@@ -527,12 +544,11 @@ const BusinessRegister = () => {
                 </div>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="confirmPassword">Confirm password</Label>
+                <Label htmlFor="confirmPassword">Confirm Password</Label>
                 <div className="relative">
                   <Lock className="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                  <Input
+                  <PasswordInput
                     id="confirmPassword"
-                    type="password"
                     placeholder="••••••••"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
@@ -557,7 +573,7 @@ const BusinessRegister = () => {
               className="w-full"
               disabled={isLoading}
             >
-              {isLoading ? "Creating account…" : "Create business account"}
+              {isLoading ? "Creating Account…" : "Create Business Account"}
             </Button>
           </form>
       </AuthShell>

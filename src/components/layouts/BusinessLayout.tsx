@@ -32,21 +32,21 @@ import {
 
 const sidebarLinks = [
   { to: "/business/dashboard", icon: LayoutDashboard, label: "Dashboard" },
-  { to: "/business/promotions", icon: Megaphone, label: "My promotions" },
-  { to: "/business/promotion-templates", icon: Layers, label: "Saved templates" },
-  { to: "/business/subscription", icon: CreditCard, label: "Subscription" },
+  { to: "/business/promotions", icon: Megaphone, label: "My Promotions" },
+  { to: "/business/promotion-templates", icon: Layers, label: "Saved Templates" },
+  { to: "/business/subscription", icon: CreditCard, label: "Campaign Plan" },
 ];
 
 // Page titles for the top bar, matched by path prefix (longest first).
 const PAGE_TITLES: [string, string][] = [
-  ["/business/promotion-templates/create", "New template"],
-  ["/business/promotion-templates", "Saved templates"],
-  ["/business/create-promotion", "Create promotion"],
-  ["/business/edit-promotion", "Edit promotion"],
-  ["/business/promotions", "My promotions"],
-  ["/business/subscription", "Subscription"],
+  ["/business/promotion-templates/create", "New Template"],
+  ["/business/promotion-templates", "Saved Templates"],
+  ["/business/create-promotion", "Create Promotion"],
+  ["/business/edit-promotion", "Edit Promotion"],
+  ["/business/promotions", "My Promotions"],
+  ["/business/subscription", "Campaign Plan"],
   ["/business/checkout", "Checkout"],
-  ["/business/public-profile", "Public profile"],
+  ["/business/public-profile", "Public Profile"],
   ["/business/dashboard", "Dashboard"],
 ];
 
@@ -68,7 +68,7 @@ const BusinessLayout = ({ children }: { children: React.ReactNode }) => {
 
   const pageTitle =
     PAGE_TITLES.find(([prefix]) => pathname?.startsWith(prefix))?.[1] ||
-    "Business portal";
+    "Business Portal";
 
   const avatar = (size: string) => (
     <div
@@ -132,7 +132,7 @@ const BusinessLayout = ({ children }: { children: React.ReactNode }) => {
               onClick={() => setSidebarOpen(false)}
             >
               <Plus className="h-5 w-5" />
-              Create promotion
+              Create Promotion
             </NavLink>
           </Button>
         </div>
@@ -161,7 +161,7 @@ const BusinessLayout = ({ children }: { children: React.ReactNode }) => {
           >
             <SceneBackdrop name="storefront" fade="left" compact />
             <span className="block text-sm font-semibold text-white">
-              Your public page
+              Your Public Page
             </span>
             <span className="mt-0.5 flex items-center gap-1.5 text-xs text-white/75 group-hover:text-gold">
               See what shoppers see
@@ -173,7 +173,7 @@ const BusinessLayout = ({ children }: { children: React.ReactNode }) => {
             className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm text-sidebar-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
           >
             <LogOut className="h-4 w-4" />
-            Log out
+            Log Out
           </button>
         </div>
       </aside>
@@ -217,13 +217,13 @@ const BusinessLayout = ({ children }: { children: React.ReactNode }) => {
               <DropdownMenuItem asChild>
                 <NavLink to="/business/profile" className="cursor-pointer">
                   <UserCog className="mr-2 h-4 w-4 text-gold" />
-                  My profile
+                  My Profile
                 </NavLink>
               </DropdownMenuItem>
               <DropdownMenuItem asChild>
                 <NavLink to="/business/subscription" className="cursor-pointer">
                   <CreditCard className="mr-2 h-4 w-4 text-gold" />
-                  Subscription
+                  Campaign Plan
                 </NavLink>
               </DropdownMenuItem>
               <DropdownMenuSeparator />
@@ -232,7 +232,7 @@ const BusinessLayout = ({ children }: { children: React.ReactNode }) => {
                 className="cursor-pointer text-destructive focus:text-destructive"
               >
                 <LogOut className="mr-2 h-4 w-4" />
-                Log out
+                Log Out
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

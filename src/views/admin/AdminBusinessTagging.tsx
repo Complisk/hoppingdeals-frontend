@@ -10,6 +10,10 @@ import {
 } from "@/components/ui/collapsible";
 import { useAdminService } from "@/services/adminService";
 import Spinner from "@/components/shared/Spinner";
+import OutreachPanel, {
+  OUTREACH_FILTERS,
+  OutreachBadge,
+} from "@/components/admin/OutreachPanel";
 
 type TaggedBusinessRow = {
   targetPlaceId: string;
@@ -28,6 +32,10 @@ type TaggedBusinessRow = {
   taggedByUsers: number;
   taggedByBusinesses: number;
   lastTaggedAt?: string;
+  outreachStatus?: string;
+  outreachNotes?: string | null;
+  contactedAt?: string | null;
+  readyForOutreach?: boolean;
 };
 
 type UserTagger = {
@@ -65,7 +73,10 @@ type DetailsState = {
 };
 
 const AdminBusinessTagging = () => {
-  const { getTaggedBusinesses, getTaggedBusinessDetails } = useAdminService();
+  const { getTaggedBusinesses, getTaggedBusinessDetails, updateBusinessOutreach } =
+    useAdminService();
+  const [statusFilter, setStatusFilter] = useState("");
+  const [threshold, setThreshold] = useState<number | null>(null);
 
   const [loading, setLoading] = useState(false);
   const [rows, setRows] = useState<TaggedBusinessRow[]>([]);
@@ -87,11 +98,13 @@ const AdminBusinessTagging = () => {
         page: nextPage,
         limit: pageSize,
         q: query || undefined,
+        status: statusFilter || undefined,
       });
 
       if (response?.success) {
         setRows(response.data || []);
         setPagination(response.pagination || null);
+        setThreshold(response.threshold ?? null);
       } else {
         setRows([]);
         setPagination(null);
@@ -106,7 +119,7 @@ const AdminBusinessTagging = () => {
 
   useEffect(() => {
     fetchTaggedBusinesses(page, searchQuery);
-  }, [page, searchQuery]);
+  }, [page, searchQuery, statusFilter]);
 
   const loadDetails = async (placeId: string) => {
     if (detailsByPlace[placeId]?.data) return;
@@ -171,10 +184,31 @@ const AdminBusinessTagging = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold sm:text-3xl">Business Tagging</h1>
+        <h1 className="text-2xl font-bold sm:text-3xl">Business Recommendations</h1>
         <p className="text-muted-foreground">
-          List of tagged businesses with user/business tagging details
+          Businesses that shoppers and owners asked for.
+          {threshold
+            ? ` A business is ready to contact after ${threshold} ${threshold === 1 ? "recommendation" : "recommendations"}.`
+            : ""}
         </p>
+      </div>
+
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by follow-up status">
+        {OUTREACH_FILTERS.map((filter) => (
+          <Button
+            key={filter.value || "all"}
+            size="sm"
+            variant={statusFilter === filter.value ? "default" : "outline"}
+            aria-pressed={statusFilter === filter.value}
+            onClick={() => {
+              setExpandedPlaceId(null);
+              setPage(1);
+              setStatusFilter(filter.value);
+            }}
+          >
+            {filter.label}
+          </Button>
+        ))}
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -211,11 +245,11 @@ const AdminBusinessTagging = () => {
       {loading ? (
         <div className="flex items-center justify-center py-16 text-muted-foreground">
           <Spinner className="mr-2 h-5 w-5 animate-spin"  />
-          Loading tagged businesses...
+          Loading recommended businesses...
         </div>
       ) : rows.length === 0 ? (
         <div className="rounded-lg border border-dashed p-10 text-center text-muted-foreground">
-          No tagged businesses found
+          No recommended businesses found
         </div>
       ) : (
         <div className="space-y-3">
@@ -250,13 +284,19 @@ const AdminBusinessTagging = () => {
                         )}
 
                         <div className="min-w-0">
-                          <p className="truncate font-medium">{row.targetName}</p>
+                          <p className="flex flex-wrap items-center gap-2 font-medium">
+                            <span className="truncate">{row.targetName}</span>
+                            <OutreachBadge
+                              status={row.outreachStatus}
+                              ready={row.readyForOutreach}
+                            />
+                          </p>
                           <p className="text-xs text-muted-foreground break-all">
                             {row.targetAddress || row.targetPlaceId}
                           </p>
                           <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
-                            <span>Total tagged: {row.totalTags || 0}</span>
-                            <span>From users: {row.taggedByUsers || 0}</span>
+                            <span>Recommendations: {row.totalTags || 0}</span>
+                            <span>From shoppers: {row.taggedByUsers || 0}</span>
                             <span>
                               From businesses: {row.taggedByBusinesses || 0}
                             </span>
@@ -314,6 +354,16 @@ const AdminBusinessTagging = () => {
 
                   <CollapsibleContent>
                     <div className="space-y-4 border-t p-4">
+                      <OutreachPanel
+                        placeId={row.targetPlaceId}
+                        status={row.outreachStatus}
+                        notes={row.outreachNotes}
+                        contactedAt={row.contactedAt}
+                        onSave={async (payload) => {
+                          await updateBusinessOutreach(payload);
+                          await fetchTaggedBusinesses(page, searchQuery);
+                        }}
+                      />
                       {!detail || detail.loading ? (
                         <div className="flex items-center text-sm text-muted-foreground">
                           <Spinner className="mr-2 h-4 w-4 animate-spin"  />
@@ -329,13 +379,13 @@ const AdminBusinessTagging = () => {
                         <>
                           <div className="grid grid-cols-1 gap-2 text-sm text-muted-foreground sm:grid-cols-3">
                             <div>
-                              Total taggers: {detail.data.counts?.totalTaggers || 0}
+                              Total recommenders: {detail.data.counts?.totalTaggers || 0}
                             </div>
                             <div>
-                              User taggers: {detail.data.counts?.userTaggers || 0}
+                              Shoppers: {detail.data.counts?.userTaggers || 0}
                             </div>
                             <div>
-                              Business taggers:{" "}
+                              Businesses:{" "}
                               {detail.data.counts?.businessTaggers || 0}
                             </div>
                           </div>
@@ -353,14 +403,14 @@ const AdminBusinessTagging = () => {
                                     {user.email || "No email"}
                                   </p>
                                   <p className="text-xs text-muted-foreground mt-1">
-                                    Tagged on{" "}
+                                    Recommended on{" "}
                                     {new Date(user.taggedAt).toLocaleString()}
                                   </p>
                                 </div>
                               ))
                             ) : (
                               <div className="text-sm text-muted-foreground">
-                                No user taggers.
+                                No shopper recommendations.
                               </div>
                             )}
                           </div>
@@ -384,14 +434,14 @@ const AdminBusinessTagging = () => {
                                     )}
                                   </div>
                                   <p className="text-xs text-muted-foreground mt-1">
-                                    Tagged on{" "}
+                                    Recommended on{" "}
                                     {new Date(business.taggedAt).toLocaleString()}
                                   </p>
                                 </div>
                               ))
                             ) : (
                               <div className="text-sm text-muted-foreground">
-                                No business taggers.
+                                No business recommendations.
                               </div>
                             )}
                           </div>

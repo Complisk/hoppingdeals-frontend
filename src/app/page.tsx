@@ -8,13 +8,13 @@ import {
 } from "@/lib/seo";
 
 export const metadata: Metadata = {
-  title: "Hopping Deals | Coupons from local businesses near you",
+  title: "Hopping Deals | Local Business Promotions and Deals",
   description: DEFAULT_DESCRIPTION,
   alternates: {
     canonical: "/",
   },
   openGraph: {
-    title: "Hopping Deals | Local business promotions and deals",
+    title: "Hopping Deals | Local Business Promotions and Deals",
     description: DEFAULT_DESCRIPTION,
     url: SITE_URL,
     siteName: "Hopping Deals",
@@ -24,7 +24,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Hopping Deals | Local business promotions and deals",
+    title: "Hopping Deals | Local Business Promotions and Deals",
     description: DEFAULT_DESCRIPTION,
     images: [DEFAULT_OG_IMAGE],
   },

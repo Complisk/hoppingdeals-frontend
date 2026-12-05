@@ -8,6 +8,7 @@ import { toast } from "react-toastify";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import AuthShell, { AuthLink } from "@/components/shared/AuthShell";
 import Seo from "@/components/seo/Seo";
@@ -70,17 +71,17 @@ const ResetPassword = () => {
   return (
     <>
       <Seo
-        title="Reset password"
+        title="Reset Password"
         description="Choose a new password for your Hopping Deals account."
         pathname={location.pathname}
         noindex
       />
       <AuthShell
-        title="Choose a new password"
+        title="Choose a New Password"
         subtitle={`This updates the password on your ${accountType} account.`}
         aside={{
           scene: "orbit",
-          eyebrow: "Account recovery",
+          eyebrow: "Account Recovery",
           title: "Almost done.",
           points: [
             "Use at least 6 characters.",
@@ -89,7 +90,7 @@ const ResetPassword = () => {
         }}
         footer={
           <p>
-            Remembered it? <AuthLink href={loginPath}>Back to log in</AuthLink>
+            Remembered it? <AuthLink href={loginPath}>Back to Log In</AuthLink>
           </p>
         }
       >
@@ -111,12 +112,11 @@ const ResetPassword = () => {
         ) : (
           <form onSubmit={handleSubmit} className="space-y-5">
           <div className="space-y-2">
-            <Label htmlFor="password">New password</Label>
+            <Label htmlFor="password">New Password</Label>
             <div className="relative">
               <Lock className="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
+              <PasswordInput
                 id="password"
-                type="password"
                 autoComplete="new-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -128,12 +128,11 @@ const ResetPassword = () => {
             </div>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="confirm-password">Confirm new password</Label>
+            <Label htmlFor="confirm-password">Confirm New Password</Label>
             <div className="relative">
               <Lock className="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
+              <PasswordInput
                 id="confirm-password"
-                type="password"
                 autoComplete="new-password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
@@ -152,7 +151,7 @@ const ResetPassword = () => {
               className="w-full"
               disabled={isSubmitting}
             >
-              {isSubmitting ? "Saving…" : "Save new password"}
+              {isSubmitting ? "Saving…" : "Save New Password"}
             </Button>
           </form>
         )}

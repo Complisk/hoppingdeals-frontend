@@ -30,9 +30,9 @@ const InstallApp = () => {
       <main className="flex-grow">
         <PageHero
           scene="phone"
-          title="Put Hopping Deals on your home screen"
+          title="Put Hopping Deals on Your Home Screen"
           description="No app store needed. Add the site to your phone and open local deals with one tap."
-          crumbs={[{ label: "Home", href: "/" }, { label: "Install the app" }]}
+          crumbs={[{ label: "Home", href: "/" }, { label: "Install the App" }]}
         />
 
         <div className="mx-auto grid max-w-6xl gap-8 px-4 py-12 sm:px-6 md:py-16 lg:grid-cols-[minmax(0,22rem)_1fr] lg:px-8">

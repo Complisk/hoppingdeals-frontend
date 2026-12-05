@@ -74,19 +74,19 @@ export const createBusinessTagging = async (
 
     if (error) {
       const msg = extractErrorMessage(error);
-      toast.error(msg || "Failed to tag business");
+      toast.error(msg || "Failed to recommend business");
       return { success: false, error: msg };
     }
 
     if (response?.success) {
-      toast.success("Business tagged");
+      toast.success("Business recommended");
       return { success: true, data: response.data as BusinessTaggingRow };
     }
 
-    return { success: false, error: "Failed to tag business" };
+    return { success: false, error: "Failed to recommend business" };
   } catch (err) {
     const msg = extractErrorMessage(err);
-    toast.error(msg || "Failed to tag business");
+    toast.error(msg || "Failed to recommend business");
     return { success: false, error: msg };
   }
 };
@@ -135,19 +135,19 @@ export const deleteBusinessTagging = async (role: TaggerRole, id: string) => {
 
     if (error) {
       const msg = extractErrorMessage(error);
-      toast.error(msg || "Failed to remove tag");
+      toast.error(msg || "Failed to remove recommendation");
       return { success: false, error: msg };
     }
 
     if (response?.success) {
-      toast.success("Tag removed");
+      toast.success("Recommendation removed");
       return { success: true };
     }
 
-    return { success: false, error: "Failed to remove tag" };
+    return { success: false, error: "Failed to remove recommendation" };
   } catch (err) {
     const msg = extractErrorMessage(err);
-    toast.error(msg || "Failed to remove tag");
+    toast.error(msg || "Failed to remove recommendation");
     return { success: false, error: msg };
   }
 };

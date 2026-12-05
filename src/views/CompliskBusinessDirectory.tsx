@@ -24,6 +24,7 @@ import {
   LayoutGrid,
   RefreshCw,
   Navigation,
+  Globe,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import BusinessDirectoryMap, {
@@ -35,8 +36,10 @@ import {
   type DirectoryBusiness,
   formatPromotions,
   isMappable,
+  toDirectoryBusiness,
 } from "@/components/businessDirectory/types";
 import {
+  DEFAULT_RADIUS_MILES,
   RADIUS_OPTIONS_MILES,
   distanceMiles,
   formatDistance,
@@ -45,6 +48,13 @@ import {
 } from "@/components/businessDirectory/geo";
 
 type ViewMode = "map" | "grid";
+type KindFilter = "all" | "local" | "online";
+
+const KIND_OPTIONS: { id: KindFilter; label: string }[] = [
+  { id: "all", label: "All" },
+  { id: "local", label: "Local" },
+  { id: "online", label: "Online" },
+];
 
 const VIEW_OPTIONS: { id: ViewMode; label: string; Icon: typeof MapIcon }[] = [
   { id: "map", label: "Map", Icon: MapIcon },
@@ -71,6 +81,25 @@ const DistanceTag = ({ business }: { business: DirectoryBusiness }) =>
     </span>
   ) : null;
 
+// Gold only when there is something to claim; quiet otherwise.
+const PromotionCount = ({ count = 0 }: { count?: number }) => (
+  <span
+    className={`inline-flex items-center gap-1.5 text-xs font-semibold ${
+      count > 0 ? "text-gold" : "text-muted-foreground"
+    }`}
+  >
+    <Gift className="h-3.5 w-3.5" />
+    {formatPromotions(count)}
+  </span>
+);
+
+const OnlineTag = () => (
+  <span className="inline-flex items-center gap-1 rounded-full border border-info/40 bg-info/10 px-2 py-0.5 text-[11px] font-semibold text-info">
+    <Globe className="h-3 w-3" />
+    Online Business
+  </span>
+);
+
 const CompliskBusinessDirectory = () => {
   const router = useRouter();
   const [businesses, setBusinesses] = useState<DirectoryBusiness[]>([]);
@@ -80,6 +109,7 @@ const CompliskBusinessDirectory = () => {
   const [query, setQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
   const [category, setCategory] = useState("all");
+  const [kind, setKind] = useState<KindFilter>("all");
   const [center, setCenter] = useState<SearchCenter | null>(null);
   const [radiusMiles, setRadiusMiles] = useState<number | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -97,7 +127,11 @@ const CompliskBusinessDirectory = () => {
       );
       if (!res.ok) throw new Error(`Request failed with status ${res.status}`);
       const data = await res.json();
-      setBusinesses(Array.isArray(data?.businesses) ? data.businesses : []);
+      setBusinesses(
+        Array.isArray(data?.businesses)
+          ? data.businesses.map(toDirectoryBusiness)
+          : [],
+      );
     } catch (error) {
       if (signal?.aborted) return;
       console.error("Failed to load business directory:", error);
@@ -113,17 +147,25 @@ const CompliskBusinessDirectory = () => {
     return () => controller.abort();
   }, [loadBusinesses]);
 
+  // Picking a city narrows results to it; clearing it shows everything again.
+  const applyCenter = useCallback((next: SearchCenter | null) => {
+    setCenter(next);
+    setRadiusMiles((current) =>
+      !next || next.broad ? null : (current ?? DEFAULT_RADIUS_MILES),
+    );
+  }, []);
+
   // Start from the location set in the site header (no permission prompt),
   // and follow it when the visitor changes it there.
   useEffect(() => {
-    setCenter((current) => current ?? readSavedUserLocation());
-    const handleLocationChanged = () => {
+    const followSavedLocation = () => {
       const saved = readSavedUserLocation();
-      if (saved) setCenter(saved);
+      if (saved) applyCenter(saved);
     };
-    window.addEventListener("locationChanged", handleLocationChanged);
-    return () => window.removeEventListener("locationChanged", handleLocationChanged);
-  }, []);
+    followSavedLocation();
+    window.addEventListener("locationChanged", followSavedLocation);
+    return () => window.removeEventListener("locationChanged", followSavedLocation);
+  }, [applyCenter]);
 
   // Debounce typing so the map isn't rebuilt and refitted on every keystroke.
   useEffect(() => {
@@ -154,7 +196,10 @@ const CompliskBusinessDirectory = () => {
           center && isMappable(business) ? distanceMiles(center, business) : null,
       }))
       .filter((business) => {
-        if (radiusActive) {
+        if (kind === "local" && business.isOnline) return false;
+        if (kind === "online" && !business.isOnline) return false;
+        // Distance only means something for businesses with a storefront.
+        if (radiusActive && !business.isOnline) {
           if (!hasDistance(business) || business.distanceMiles > radiusMiles) {
             return false;
           }
@@ -162,7 +207,7 @@ const CompliskBusinessDirectory = () => {
         const cats = getCategories(business);
         if (category !== "all" && !cats.includes(category)) return false;
         if (!q) return true;
-        return [business.name, business.businessAddress, ...cats].some(
+        return [business.name, business.businessAddress, ...cats, ...cats.map(formatCategoryLabel)].some(
           (value) => value && String(value).toLowerCase().includes(q),
         );
       });
@@ -176,9 +221,12 @@ const CompliskBusinessDirectory = () => {
       });
     }
     return results;
-  }, [businesses, debouncedQuery, category, center, radiusMiles, radiusActive]);
+  }, [businesses, debouncedQuery, category, kind, center, radiusMiles, radiusActive]);
 
   const mappable = useMemo(() => filtered.filter(isMappable), [filtered]);
+  const onlineCount = filtered.filter((b) => b.isOnline).length;
+  const noLocalNearby =
+    radiusActive && kind === "all" && onlineCount > 0 && onlineCount === filtered.length;
 
   const searchArea = useMemo<MapSearchArea | null>(
     () => (center ? { center, radiusMiles: radiusActive ? radiusMiles : null } : null),
@@ -193,12 +241,13 @@ const CompliskBusinessDirectory = () => {
   }, [mappable, selectedId]);
 
   const hasFilters =
-    query.trim() !== "" || category !== "all" || radiusMiles !== null;
+    query.trim() !== "" || category !== "all" || kind !== "all" || radiusMiles !== null;
 
   const clearFilters = () => {
     setQuery("");
     setDebouncedQuery("");
     setCategory("all");
+    setKind("all");
     setRadiusMiles(null);
   };
 
@@ -235,7 +284,7 @@ const CompliskBusinessDirectory = () => {
 
   const renderNoMatches = () => (
     <div className="rounded-2xl border border-dashed border-border px-6 py-16 text-center">
-      <Search className="mx-auto h-10 w-10 text-muted-foreground/60" />
+      <Search className="mx-auto h-10 w-10 text-muted-foreground" />
       <p className="mt-3 font-medium text-muted-foreground">
         {radiusActive
           ? `No businesses within ${radiusMiles} miles of ${center.label}`
@@ -256,7 +305,7 @@ const CompliskBusinessDirectory = () => {
           onClick={clearFilters}
           className="text-sm font-semibold text-muted-foreground hover:text-foreground/85"
         >
-          Clear filters
+          Clear Filters
         </button>
       </div>
     </div>
@@ -275,11 +324,11 @@ const CompliskBusinessDirectory = () => {
     if (loadError) {
       return (
         <div className="rounded-2xl border border-dashed border-border py-16 text-center">
-          <Building2 className="mx-auto h-10 w-10 text-muted-foreground/60" />
+          <Building2 className="mx-auto h-10 w-10 text-muted-foreground" />
           <p className="mt-3 font-medium text-muted-foreground">
             We couldn&apos;t load the directory
           </p>
-          <p className="text-sm text-muted-foreground/80">
+          <p className="text-sm text-muted-foreground">
             Please check your connection and try again.
           </p>
           <button
@@ -288,7 +337,7 @@ const CompliskBusinessDirectory = () => {
             className="mt-5 inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary-light"
           >
             <RefreshCw className="h-4 w-4" />
-            Try again
+            Try Again
           </button>
         </div>
       );
@@ -297,11 +346,11 @@ const CompliskBusinessDirectory = () => {
     if (businesses.length === 0) {
       return (
         <div className="rounded-2xl border border-dashed border-border py-16 text-center">
-          <Building2 className="mx-auto h-10 w-10 text-muted-foreground/60" />
+          <Building2 className="mx-auto h-10 w-10 text-muted-foreground" />
           <p className="mt-3 font-medium text-muted-foreground">
             No businesses listed yet
           </p>
-          <p className="text-sm text-muted-foreground/80">
+          <p className="text-sm text-muted-foreground">
             Businesses will appear here as they join Hopping Deals.
           </p>
         </div>
@@ -326,6 +375,12 @@ const CompliskBusinessDirectory = () => {
             <div className="lg:order-1">{renderNoMatches()}</div>
           ) : (
             <ul className="space-y-3 lg:order-1" aria-label="Businesses">
+              {noLocalNearby ? (
+                <li className="rounded-2xl border border-dashed border-border px-4 py-3 text-sm text-muted-foreground">
+                  No local businesses within {radiusMiles} miles of {center.label} yet.
+                  Online businesses are shown below.
+                </li>
+              ) : null}
               {filtered.map((business) => {
                 const onMap = isMappable(business);
                 const selected = business.id === selectedId;
@@ -348,7 +403,11 @@ const CompliskBusinessDirectory = () => {
                       aria-pressed={onMap ? selected : undefined}
                       className="flex min-w-0 flex-1 items-start gap-3 rounded-xl text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
                     >
-                      <BusinessLogo name={business.name} logoUrl={business.logoUrl} />
+                      <BusinessLogo
+                        name={business.name}
+                        logoUrl={business.logoUrl}
+                        category={business.categories?.[0]}
+                      />
                       <div className="min-w-0 flex-1">
                         <div className="flex items-baseline justify-between gap-2">
                           <p className="truncate font-bold text-foreground">
@@ -356,26 +415,22 @@ const CompliskBusinessDirectory = () => {
                           </p>
                           <DistanceTag business={business} />
                         </div>
-                        <p className="text-xs capitalize text-muted-foreground">
-                          {business.businessType || "Business"}
-                        </p>
-                        {business.businessAddress && (
+                        {business.businessAddress && !business.isOnline && (
                           <p className="mt-2 flex items-center gap-1.5 text-sm text-muted-foreground">
                             <MapPin className="h-3.5 w-3.5 shrink-0" />
                             <span className="truncate">{business.businessAddress}</span>
                           </p>
                         )}
                         <div className="mt-2 flex flex-wrap items-center gap-2">
-                          <span className="inline-flex items-center gap-1 text-xs font-semibold text-gold">
-                            <Gift className="h-3.5 w-3.5" />
-                            {formatPromotions(business.activePromotions)}
-                          </span>
-                          {!onMap && (
+                          <PromotionCount count={business.activePromotions} />
+                          {business.isOnline ? (
+                            <OnlineTag />
+                          ) : !onMap ? (
                             <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
                               <MapPinOff className="h-3 w-3" />
-                              Not on map
+                              Map Pin Coming Soon
                             </span>
-                          )}
+                          ) : null}
                           {getCategories(business)
                             .slice(0, 2)
                             .map((cat) => (
@@ -389,7 +444,7 @@ const CompliskBusinessDirectory = () => {
                     <Link
                       href={`/business/${business.id}`}
                       aria-label={`View ${business.name}`}
-                      className="shrink-0 rounded-full p-2 text-muted-foreground/60 transition-colors hover:bg-primary/10 hover:underline"
+                      className="shrink-0 rounded-full p-2 text-muted-foreground transition-colors hover:bg-primary/10 hover:underline"
                     >
                       <ArrowRight className="h-4 w-4" />
                     </Link>
@@ -414,20 +469,22 @@ const CompliskBusinessDirectory = () => {
           >
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-center gap-3 min-w-0">
-                <BusinessLogo name={business.name} logoUrl={business.logoUrl} />
+                <BusinessLogo
+                  name={business.name}
+                  logoUrl={business.logoUrl}
+                  category={business.categories?.[0]}
+                />
                 <div className="min-w-0">
                   <p className="truncate font-bold text-foreground">
                     {business.name}
                   </p>
-                  <p className="text-xs capitalize text-muted-foreground">
-                    {business.businessType || "Business"}
-                  </p>
+                  {business.isOnline ? <OnlineTag /> : null}
                 </div>
               </div>
-              <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground/60 transition-all group-hover:translate-x-1 group-hover:underline" />
+              <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground transition-all group-hover:translate-x-1 group-hover:underline" />
             </div>
 
-            {business.businessAddress && (
+            {business.businessAddress && !business.isOnline && (
               <p className="mt-4 flex items-center gap-1.5 text-sm text-muted-foreground">
                 <MapPin className="h-3.5 w-3.5 shrink-0" />
                 <span className="truncate">{business.businessAddress}</span>
@@ -445,10 +502,7 @@ const CompliskBusinessDirectory = () => {
             </div>
 
             <div className="mt-auto pt-4 flex items-center justify-between gap-3">
-              <span className="flex items-center gap-1.5 text-sm font-semibold text-gold">
-                <Gift className="h-4 w-4" />
-                {formatPromotions(business.activePromotions)}
-              </span>
+              <PromotionCount count={business.activePromotions} />
               <DistanceTag business={business} />
             </div>
           </button>
@@ -466,9 +520,9 @@ const CompliskBusinessDirectory = () => {
       <div className="min-h-screen flex flex-col">
         <PageHero
           scene="directory"
-          title="Business directory"
-          description="Support local. Meet the businesses on Hopping Deals, whether they’re running offers now or getting ready to launch."
-          crumbs={[{ label: "Home", href: "/" }, { label: "Business directory" }]}
+          title="Business Directory"
+          description="Discover and support local businesses, explore their latest promotions, and find new places to shop."
+          crumbs={[{ label: "Home", href: "/" }, { label: "Business Directory" }]}
         />
         <main className="flex-grow px-4 pb-8 sm:px-8">
           <section className="mx-auto -mt-8 max-w-7xl">
@@ -477,15 +531,37 @@ const CompliskBusinessDirectory = () => {
               <>
                 <div className="hd-panel flex flex-col gap-3 p-3 sm:flex-row sm:items-center">
                   <div className="relative flex-1">
-                    <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/80" />
+                    <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                     <input
                       type="search"
                       value={query}
                       onChange={(e) => setQuery(e.target.value)}
-                      placeholder="Search by name, address or category"
+                      placeholder="Search by name, address, or category"
                       aria-label="Search businesses"
-                      className="h-11 w-full rounded-xl border border-input bg-secondary/60 pl-10 pr-4 text-sm text-foreground placeholder:text-muted-foreground/80 focus:border-gold/60 focus:outline-none focus:ring-2 focus:ring-ring/30"
+                      className="h-11 w-full rounded-xl border border-input bg-secondary/60 pl-10 pr-4 text-sm text-foreground placeholder:text-muted-foreground focus:border-gold/60 focus:outline-none focus:ring-2 focus:ring-ring/30"
                     />
+                  </div>
+
+                  <div
+                    role="group"
+                    aria-label="Local or online businesses"
+                    className="inline-flex h-11 shrink-0 rounded-xl border border-border bg-secondary/40 p-1"
+                  >
+                    {KIND_OPTIONS.map(({ id, label }) => (
+                      <button
+                        key={id}
+                        type="button"
+                        onClick={() => setKind(id)}
+                        aria-pressed={kind === id}
+                        className={`flex-1 rounded-lg px-3 text-sm font-semibold transition-colors ${
+                          kind === id
+                            ? "bg-secondary text-gold shadow-[inset_0_0_0_1px_hsl(var(--gold)/0.3)]"
+                            : "text-muted-foreground hover:text-foreground"
+                        }`}
+                      >
+                        {label}
+                      </button>
+                    ))}
                   </div>
 
                   <div className="flex gap-3">
@@ -496,7 +572,7 @@ const CompliskBusinessDirectory = () => {
                         aria-label="Filter by category"
                         className="h-11 min-w-0 flex-1 rounded-xl border border-input bg-secondary/60 px-3 text-sm text-foreground focus:border-gold/60 focus:outline-none focus:ring-2 focus:ring-ring/30 sm:w-56 sm:flex-none"
                       >
-                        <option value="all">All categories</option>
+                        <option value="all">All Categories</option>
                         {categories.map((cat) => (
                           <option key={cat} value={cat}>
                             {formatCategoryLabel(cat)}
@@ -534,7 +610,7 @@ const CompliskBusinessDirectory = () => {
                   <div className="flex min-w-0 flex-wrap items-center gap-2">
                     <DirectoryLocationPicker
                       center={center}
-                      onChange={setCenter}
+                      onChange={applyCenter}
                       open={pickerOpen}
                       onOpenChange={setPickerOpen}
                     />
@@ -548,7 +624,7 @@ const CompliskBusinessDirectory = () => {
                           : "border-border text-muted-foreground"
                       }`}
                     >
-                      <option value="any">Any distance</option>
+                      <option value="any">Any Distance</option>
                       {RADIUS_OPTIONS_MILES.map((miles) => (
                         <option key={miles} value={miles}>
                           Within {miles} miles
@@ -565,13 +641,14 @@ const CompliskBusinessDirectory = () => {
                   <p className="text-sm text-muted-foreground sm:ml-auto sm:shrink-0" aria-live="polite">
                     {filtered.length} business{filtered.length === 1 ? "" : "es"}
                     {view === "map" && ` · ${mappable.length} on the map`}
+                    {onlineCount > 0 && ` · ${onlineCount} online`}
                     {hasFilters && (
                       <button
                         type="button"
                         onClick={clearFilters}
                         className="ml-3 font-semibold text-primary-light hover:underline"
                       >
-                        Clear filters
+                        Clear Filters
                       </button>
                     )}
                   </p>

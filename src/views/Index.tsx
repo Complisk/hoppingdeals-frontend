@@ -2,7 +2,8 @@ import Link from "next/link";
 import Hero from "@/components/homePage/Hero";
 import Header from "@/components/homePage/Header";
 import Footer from "@/components/homePage/Footer";
-import CategoryCarousel from "@/components/public/CategoryCarousel";
+import HomeDealSections from "@/components/public/HomeDealSections";
+import ShopperGuide from "@/components/public/ShopperGuide";
 import { SceneBackdrop } from "@/components/art/Scene";
 
 const Index = () => {
@@ -13,34 +14,9 @@ const Index = () => {
         <Hero />
 
         <div className="relative -mt-px">
-          <CategoryCarousel
-            title="Featured deals"
-            excludeCategories={[
-              "general-merchandise-store",
-              "online-shopping",
-              "shopping",
-            ]}
-          />
+          <HomeDealSections />
 
-          <CategoryCarousel
-            title="Food & drinks"
-            href="/category/restaurants"
-            categories={["restaurants", "coffee-&-tea", "food"]}
-          />
-          <CategoryCarousel
-            title="Beauty & spas"
-            href="/category/beauty-&-spas"
-            categories={["beauty-&-spas"]}
-          />
-          <CategoryCarousel
-            title="Products"
-            href="/category/shopping"
-            categories={[
-              "general-merchandise-store",
-              "online-shopping",
-              "shopping",
-            ]}
-          />
+          <ShopperGuide />
 
           {/* Owner call-to-action */}
           <section className="mx-auto w-full max-w-7xl px-3 pb-4 pt-8 sm:px-6 lg:px-8">
@@ -51,21 +27,21 @@ const Index = () => {
                   Own a local business? Put your deal in front of your neighbors.
                 </h2>
                 <p className="mt-3 text-base text-white/80">
-                  Build a coupon in minutes, choose the cities that see it, and
-                  track who saves it.
+                  Create a promotion in minutes, reach customers in your chosen
+                  cities, and track engagement.
                 </p>
                 <div className="mt-6 flex flex-wrap gap-3">
                   <Link
-                    href="/business/visitor"
+                    href="/business/visitor#create-promotion"
                     className="inline-flex h-11 items-center rounded-xl bg-primary px-6 text-sm font-semibold text-primary-foreground shadow-glow transition-colors hover:bg-primary-light"
                   >
-                    Start with the business portal
+                    Create a Promotion
                   </Link>
                   <Link
                     href="/hopping-deals-business-directory"
                     className="inline-flex h-11 items-center rounded-xl border border-white/25 bg-white/5 px-6 text-sm font-semibold text-white backdrop-blur-md transition-colors hover:border-gold/60 hover:text-gold"
                   >
-                    Browse the directory
+                    Browse the Directory
                   </Link>
                 </div>
               </div>

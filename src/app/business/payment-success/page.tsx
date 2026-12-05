@@ -4,7 +4,7 @@ import PaymentSuccess from "@/views/business/PaymentSuccess";
 import PageLoader from "@/app/_components/Loader";
 
 export const metadata: Metadata = {
-  title: "Payment successful",
+  title: "Payment Successful",
   robots: { index: false, follow: false },
 };
 

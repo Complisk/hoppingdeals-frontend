@@ -33,8 +33,7 @@ const Footer: React.FC = () => {
               />
             </Link>
             <p className="max-w-xs text-sm leading-relaxed text-muted-foreground">
-              Coupons and promotions from local businesses, updated by the
-              owners themselves.
+              Discover coupons and promotions directly from local businesses.
             </p>
           </div>
 
@@ -43,11 +42,10 @@ const Footer: React.FC = () => {
               Support
             </h3>
             <p className="mb-4 text-sm text-muted-foreground">
-              Shopper or business owner? Send us a message and we’ll reply by
-              email.
+              Need help? Contact our support team, and we’ll respond by email.
             </p>
             <SupportMessageDialog
-              triggerLabel="Message support"
+              triggerLabel="Contact Support"
               triggerVariant="outline"
               triggerClassName="rounded-xl"
             />
@@ -55,17 +53,22 @@ const Footer: React.FC = () => {
 
           <div>
             <h3 className="mb-5 text-base font-semibold text-foreground">
-              For businesses
+              For Businesses
             </h3>
             <ul className="space-y-3">
               <li>
                 <Link href="/business/visitor" className={linkClass}>
-                  List your business
+                  List Your Business
+                </Link>
+              </li>
+              <li>
+                <Link href="/business/visitor#pricing" className={linkClass}>
+                  Promotion Plans
                 </Link>
               </li>
               <li>
                 <Link href="/blog" className={linkClass}>
-                  Promotion strategy
+                  Advertising Solutions
                 </Link>
               </li>
               <li>
@@ -73,7 +76,7 @@ const Footer: React.FC = () => {
                   href="/hopping-deals-business-directory"
                   className={linkClass}
                 >
-                  Business directory
+                  Business Directory
                 </Link>
               </li>
             </ul>
@@ -86,12 +89,17 @@ const Footer: React.FC = () => {
             <ul className="space-y-3">
               <li>
                 <Link href="/about-us" className={linkClass}>
-                  About us
+                  About Us
+                </Link>
+              </li>
+              <li>
+                <Link href="/online-deals" className={linkClass}>
+                  Online Deals
                 </Link>
               </li>
               <li>
                 <SupportMessageDialog
-                  triggerLabel="Media & news"
+                  triggerLabel="Media & News"
                   triggerVariant="ghost"
                   triggerSize="sm"
                   triggerClassName={dialogLinkClass}
@@ -115,7 +123,7 @@ const Footer: React.FC = () => {
               </li>
               <li>
                 <SupportMessageDialog
-                  triggerLabel="Non-profit organizations"
+                  triggerLabel="Nonprofit Organizations"
                   triggerVariant="ghost"
                   triggerSize="sm"
                   triggerClassName={dialogLinkClass}
@@ -129,7 +137,10 @@ const Footer: React.FC = () => {
           <p>© {new Date().getFullYear()} Hopping Deals, Inc.</p>
           <nav aria-label="Legal" className="flex flex-wrap gap-x-6 gap-y-2">
             <Link href="/terms" className={linkClass}>
-              Terms & privacy
+              Terms of Service
+            </Link>
+            <Link href="/privacy" className={linkClass}>
+              Privacy Policy
             </Link>
             <a href="/sitemap.xml" className={linkClass}>
               Sitemap

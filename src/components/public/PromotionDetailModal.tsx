@@ -17,7 +17,12 @@ import Link from "next/link";
 import Spinner from "@/components/shared/Spinner";
 import { normalizeWebsiteUrl } from "@/utils/websiteUrl";
 import { parseDateOnlyToLocal } from "@/utils/dateOnly";
-import { formatCategoryLabel, getDealPrimaryCategory } from "@/lib/deal";
+import {
+  formatCategoryLabel,
+  getDealAddress,
+  getDealPrimaryCategory,
+} from "@/lib/deal";
+import { trackDeal } from "@/lib/trackDeal";
 
 interface Props {
   open: boolean;
@@ -48,6 +53,10 @@ const PromotionDetailModal = ({
     setInWishlist(Boolean(isInWishlist));
     setShowLoginPrompt(false);
   }, [isInWishlist, promotion?.id]);
+
+  useEffect(() => {
+    if (open) trackDeal(promotion?.id, "view");
+  }, [open, promotion?.id]);
 
   const websiteUrl = normalizeWebsiteUrl(
     promotion?.metadata?.websiteUrl || promotion?.business?.website || "",
@@ -128,10 +137,7 @@ const PromotionDetailModal = ({
 
   const businessName =
     promotion.business?.name || promotion?.metadata?.businessName || "";
-  const address =
-    promotion.business?.businessAddress ||
-    promotion?.metadata?.businessAddress ||
-    "";
+  const address = getDealAddress(promotion);
   const category = formatCategoryLabel(getDealPrimaryCategory(promotion));
   const description = promotion?.metadata?.promotionDescription || "";
 
@@ -215,7 +221,7 @@ const PromotionDetailModal = ({
                       href="/auth/login"
                       className="shrink-0 rounded-lg bg-gold px-3 py-1.5 text-xs font-semibold text-gold-foreground hover:brightness-110"
                     >
-                      Log in
+                      Log In
                     </Link>
                   </div>
                 ) : null}
@@ -236,7 +242,7 @@ const PromotionDetailModal = ({
                     ) : (
                       <Heart className={`h-4 w-4 ${inWishlist ? "fill-current" : ""}`} />
                     )}
-                    {inWishlist ? "Saved" : "Save deal"}
+                    {inWishlist ? "Saved" : "Save Deal"}
                   </button>
 
                   {websiteUrl ? (
@@ -244,10 +250,11 @@ const PromotionDetailModal = ({
                       href={websiteUrl}
                       target="_blank"
                       rel="noopener noreferrer"
+                      onClick={() => trackDeal(promotion.id, "click")}
                       className="inline-flex h-10 items-center gap-2 rounded-xl border border-input bg-card/40 px-4 text-sm font-semibold text-foreground transition-colors hover:border-gold/50 hover:bg-accent"
                     >
                       <Globe className="h-4 w-4 text-gold" />
-                      Visit website
+                      Visit Website
                       <ExternalLink className="h-3.5 w-3.5 text-muted-foreground" />
                     </a>
                   ) : null}

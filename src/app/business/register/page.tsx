@@ -4,7 +4,7 @@ import BusinessRegister from "@/views/business/BusinessRegister";
 import PageLoader from "@/app/_components/Loader";
 
 export const metadata: Metadata = {
-  title: "Register your business",
+  title: "Register Your Business",
   robots: { index: false, follow: false },
 };
 

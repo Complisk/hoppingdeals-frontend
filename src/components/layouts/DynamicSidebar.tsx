@@ -80,7 +80,7 @@ export const ALL_MENU_ITEMS: MenuItem[] = [
     requiredPermission: { module: "support_messages", action: "view" },
   },
   {
-    title: "Business Tagging",
+    title: "Recommendations",
     path: "/admin/business-tagging",
     icon: <BarChart3 className="h-[1.15rem] w-[1.15rem]" />,
     requiredPermission: { module: "business_tagging", action: "view" },
@@ -171,7 +171,7 @@ export const DynamicSidebar = ({
           >
             <SceneBackdrop name="tower" fade="left" compact />
             <span className="block text-sm font-semibold text-white">
-              Shopper site
+              Shopper Site
             </span>
             <span className="mt-0.5 block text-xs text-white/75 group-hover:text-gold">
               Open the live site
@@ -180,14 +180,14 @@ export const DynamicSidebar = ({
         ) : null}
         <button
           onClick={onLogout}
-          title="Log out"
+          title="Log Out"
           className={cn(
             "flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm text-sidebar-foreground transition-colors hover:bg-destructive/10 hover:text-destructive",
             isCollapsed && "lg:justify-center lg:px-0",
           )}
         >
           <LogOut className="h-4 w-4" />
-          <span className={cn(isCollapsed && "lg:sr-only")}>Log out</span>
+          <span className={cn(isCollapsed && "lg:sr-only")}>Log Out</span>
         </button>
       </div>
     </div>

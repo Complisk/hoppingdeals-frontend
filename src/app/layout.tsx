@@ -1,5 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Outfit, Unbounded } from "next/font/google";
+import {
+  Oswald,
+  Outfit,
+  Pacifico,
+  Playfair_Display,
+  Unbounded,
+} from "next/font/google";
 import Providers from "./providers";
 import "./globals.css";
 import {
@@ -23,6 +29,29 @@ const unbounded = Unbounded({
   display: "swap",
 });
 
+// Extra faces businesses can pick for text on a promotion. Loaded only when used.
+const oswald = Oswald({
+  subsets: ["latin"],
+  variable: "--font-condensed",
+  display: "swap",
+  preload: false,
+});
+
+const playfair = Playfair_Display({
+  subsets: ["latin"],
+  variable: "--font-serif",
+  display: "swap",
+  preload: false,
+});
+
+const pacifico = Pacifico({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-script",
+  display: "swap",
+  preload: false,
+});
+
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
@@ -32,7 +61,7 @@ export const metadata: Metadata = {
   description: DEFAULT_DESCRIPTION,
   keywords: DEFAULT_KEYWORDS,
   openGraph: {
-    title: "Hopping Deals | Local business promotions and deals",
+    title: "Hopping Deals | Local Business Promotions and Deals",
     description: DEFAULT_DESCRIPTION,
     url: SITE_URL,
     siteName: "Hopping Deals",
@@ -42,7 +71,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Hopping Deals | Local business promotions and deals",
+    title: "Hopping Deals | Local Business Promotions and Deals",
     description: DEFAULT_DESCRIPTION,
     images: [DEFAULT_OG_IMAGE],
   },
@@ -71,7 +100,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`dark ${outfit.variable} ${unbounded.variable}`}
+      className={`dark ${outfit.variable} ${unbounded.variable} ${oswald.variable} ${playfair.variable} ${pacifico.variable}`}
     >
       <body className="bg-background text-foreground antialiased">
         <Providers>{children}</Providers>
