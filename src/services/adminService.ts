@@ -335,7 +335,7 @@ export const useAdminService = () => {
         throw new Error(errorMessage);
       }
 
-      toast.success(response?.message || "Subscription updated successfully");
+      toast.success(response?.message || "Campaign plan updated successfully");
       return response;
     } catch (error) {
       const errorMessage = extractErrorMessage(error);
@@ -601,12 +601,14 @@ export const useAdminService = () => {
     page?: number;
     limit?: number;
     q?: string;
+    status?: string;
   }) => {
     try {
       const query = new URLSearchParams();
       query.set("page", String(params.page || 1));
       query.set("limit", String(params.limit || 25));
       if (params.q?.trim()) query.set("q", params.q.trim());
+      if (params.status) query.set("status", params.status);
 
       const { response, error } = await fetchData(
         `/admin/business-tagging/businesses?${query.toString()}`,
@@ -627,6 +629,26 @@ export const useAdminService = () => {
       console.error("Get tagged businesses error:", error);
       throw new Error(errorMessage);
     }
+  };
+
+  const updateBusinessOutreach = async (payload: {
+    placeId: string;
+    status: string;
+    notes?: string;
+  }) => {
+    const { response, error } = await fetchData(
+      "/admin/business-tagging/outreach",
+      { method: "PUT", data: payload },
+      () => {},
+      "admin",
+    );
+    if (error) {
+      const errorMessage = extractErrorMessage(error);
+      toast.error(errorMessage);
+      throw new Error(errorMessage);
+    }
+    toast.success("Follow-up saved");
+    return response;
   };
 
   const getTaggedBusinessDetails = async (placeId: string) => {
@@ -675,6 +697,7 @@ export const useAdminService = () => {
     getBusinessTaggings,
     getTaggedBusinesses,
     getTaggedBusinessDetails,
+    updateBusinessOutreach,
   };
 };
 /**

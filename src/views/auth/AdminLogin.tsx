@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { Mail, Lock, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import AuthShell, { AuthLink } from "@/components/shared/AuthShell";
 import { useToast } from "@/hooks/use-toast";
@@ -57,17 +58,17 @@ const AdminLogin = () => {
   return (
     <>
       <Seo
-        title="Admin sign in"
+        title="Admin Log In"
         description="Secure admin access for the Hopping Deals platform."
         pathname="/admin/login"
         noindex
       />
       <AuthShell
-        title="Mission control"
+        title="Mission Control"
         subtitle="Admin access for the Hopping Deals team."
         aside={{
           scene: "tower",
-          eyebrow: "Hopping Deals admin",
+          eyebrow: "Hopping Deals Admin",
           title: "Keep the night market running.",
           points: [
             "Review and approve promotions.",
@@ -77,7 +78,7 @@ const AdminLogin = () => {
         }}
         footer={
           <p>
-            Not on the admin team? <AuthLink href="/auth/login">Go to shopper login</AuthLink>
+            Not on the admin team? <AuthLink href="/auth/login">Go to Shopper Login</AuthLink>
           </p>
         }
       >
@@ -103,9 +104,8 @@ const AdminLogin = () => {
             <Label htmlFor="password">Password</Label>
             <div className="relative">
               <Lock className="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
+              <PasswordInput
                 id="password"
-                type="password"
                 autoComplete="current-password"
                 placeholder="Your password"
                 value={password}
@@ -138,7 +138,7 @@ const AdminLogin = () => {
             disabled={isLoading}
             size="lg"
           >
-            {isLoading ? "Logging in…" : "Log in"}
+            {isLoading ? "Logging in…" : "Log In"}
           </Button>
         </form>
       </AuthShell>

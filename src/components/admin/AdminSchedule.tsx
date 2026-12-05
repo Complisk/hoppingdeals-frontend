@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Clock } from "lucide-react";
 import { parseDateOnlyToLocal } from "@/utils/dateOnly";
+import { getTimeZoneLabel } from "@/lib/campaignSchedule";
 
 interface AdminScheduleProps {
   runDate: Date | null;
@@ -38,15 +39,18 @@ export const AdminSchedule = ({
           Step 4
         </span>
         <h3 className="text-lg font-semibold text-foreground flex items-center gap-2">
-          <Clock className="h-5 w-5 text-primary" /> Start And End
+          <Clock className="h-5 w-5 text-primary" /> Schedule
         </h3>
       </div>
 
+      <p className="text-sm text-muted-foreground">
+        Times are in your time zone: <strong>{getTimeZoneLabel(runDate || undefined)}</strong>.
+      </p>
+
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="bg-card rounded-2xl p-6 border border-border space-y-4">
-          <h4 className="font-medium text-foreground">Start</h4>
           <div className="space-y-2">
-            <Label>Date</Label>
+            <Label>Promotion Start Date</Label>
             <div className="relative">
               <DatePicker
                 selected={runDate}
@@ -65,9 +69,10 @@ export const AdminSchedule = ({
             </div>
           </div>
           <div className="space-y-2">
-            <Label>Time</Label>
+            <Label>Start Time</Label>
             <Input
               type="time"
+              aria-label="Start time"
               value={runTime}
               onChange={(e) => onRunTimeChange(e.target.value)}
               disabled={isLoading}
@@ -77,9 +82,8 @@ export const AdminSchedule = ({
         </div>
 
         <div className="bg-card rounded-2xl p-6 border border-border space-y-4">
-          <h4 className="font-medium text-foreground">End</h4>
           <div className="space-y-2">
-            <Label>Date</Label>
+            <Label>Promotion End Date</Label>
             <div className="relative">
               <DatePicker
                 selected={stopDate}
@@ -99,9 +103,10 @@ export const AdminSchedule = ({
             </div>
           </div>
           <div className="space-y-2">
-            <Label>Time</Label>
+            <Label>End Time</Label>
             <Input
               type="time"
+              aria-label="End time"
               value={stopTime}
               onChange={(e) => onStopTimeChange(e.target.value)}
               disabled={isLoading}

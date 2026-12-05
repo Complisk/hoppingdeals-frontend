@@ -5,37 +5,16 @@ import {
   ShoppingCart,
   LucideIcon,
 } from "lucide-react";
+import { CATEGORY_DEFINITIONS } from "./categories";
 
 /**
  * Business Categories - Used across the application for business registration and filtering
  */
-export const BUSINESS_CATEGORIES = [
-  "restaurants",
-  "beauty-&-spas",
-  "home-services",
-  "coffee-&-tea",
-  "food",
-  "auto-services",
-  "pets",
-  "professional-services",
-  "health-&-medical",
-  "event-planning-&-services",
-  "hotels-&-casinos",
-  "nightlife",
-  "active-life",
-  "education",
-  "arts-&-entertainment",
-  "travel-&-activities",
-  "online-shopping",
-  "shopping",
-  "local-services",
-  "real-estate",
-  "mass-media",
-  "general-merchandise-store",
-  "airline",
-];
+export const BUSINESS_CATEGORIES: string[] = CATEGORY_DEFINITIONS.map(
+  (category) => category.slug,
+);
 
-export type BusinessCategory = (typeof BUSINESS_CATEGORIES)[number];
+export type BusinessCategory = string;
 
 /**
  * Business Type definitions

@@ -60,7 +60,7 @@ const Footer = () => {
                   href="/business/login"
                   className="text-sm text-muted-foreground hover:text-primary transition-colors"
                 >
-                  Business Sign-in
+                  Business Log In
                 </Link>
               </li>
               <li>

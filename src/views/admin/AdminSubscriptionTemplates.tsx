@@ -61,7 +61,7 @@ const AdminSubscriptionTemplates = () => {
       console.error("Failed to fetch templates:", error);
       toast({
         title: "Error",
-        description: "Failed to load subscription templates",
+        description: "Failed to load campaign plans",
         variant: "destructive",
       });
     } finally {
@@ -145,8 +145,8 @@ const AdminSubscriptionTemplates = () => {
       toast({
         title: "Success",
         description: editingTemplateId
-          ? "Subscription template updated successfully"
-          : "Subscription template created successfully",
+          ? "Campaign plan updated successfully"
+          : "Campaign plan created successfully",
       });
 
       setIsDialogOpen(false);
@@ -157,7 +157,7 @@ const AdminSubscriptionTemplates = () => {
       console.error("Failed to create template:", error);
       toast({
         title: "Error",
-        description: error.message || "Failed to create subscription template",
+        description: error.message || "Failed to save campaign plan",
         variant: "destructive",
       });
     } finally {
@@ -172,7 +172,7 @@ const AdminSubscriptionTemplates = () => {
 
       toast({
         title: "Success",
-        description: "Subscription template deleted successfully",
+        description: "Campaign plan deleted successfully",
       });
 
       fetchTemplates();
@@ -180,7 +180,7 @@ const AdminSubscriptionTemplates = () => {
       console.error("Failed to delete template:", error);
       toast({
         title: "Error",
-        description: error.message || "Failed to delete subscription template",
+        description: error.message || "Failed to delete campaign plan",
         variant: "destructive",
       });
     } finally {
@@ -209,14 +209,14 @@ const AdminSubscriptionTemplates = () => {
     <div className="w-full max-w-6xl mx-auto px-4 py-10">
       <div className="flex justify-between items-center mb-8">
         <div>
-          <h1 className="text-3xl font-bold">Subscription Templates</h1>
+          <h1 className="text-3xl font-bold">Campaign Plans</h1>
           <p className="text-muted-foreground mt-2">
-            Manage subscription plans available for businesses
+            Manage the campaign plans available to businesses
           </p>
         </div>
         <Button onClick={handleOpenDialog} className="flex items-center gap-2">
           <Plus className="h-4 w-4" />
-          New Template
+          New Plan
         </Button>
       </div>
 
@@ -228,10 +228,10 @@ const AdminSubscriptionTemplates = () => {
       ) : templates.length === 0 ? (
         <div className="text-center py-12 border rounded-lg bg-muted/50">
           <p className="text-muted-foreground mb-4">
-            No subscription templates created yet.
+            No campaign plans created yet.
           </p>
           <Button onClick={handleOpenDialog} variant="outline">
-            Create First Template
+            Create First Plan
           </Button>
         </div>
       ) : (
@@ -316,15 +316,15 @@ const AdminSubscriptionTemplates = () => {
           <DialogHeader>
             <DialogTitle>
               {editingTemplateId
-                ? "Edit Subscription Template"
-                : "Create New Subscription Template"}
+                ? "Edit Campaign Plan"
+                : "Create Campaign Plan"}
             </DialogTitle>
           </DialogHeader>
 
           <div className="space-y-4 py-4">
-            {/* Template Name */}
+            {/* Plan Name */}
             <div>
-              <Label htmlFor="name">Template Name</Label>
+              <Label htmlFor="name">Plan Name</Label>
               <Input
                 id="name"
                 placeholder="e.g., Starter Plan, Pro Plan"
@@ -420,7 +420,7 @@ const AdminSubscriptionTemplates = () => {
                   {editingTemplateId ? "Updating..." : "Creating..."}
                 </>
               ) : (
-                `${editingTemplateId ? "Update" : "Create"} Template`
+                `${editingTemplateId ? "Update" : "Create"} Plan`
               )}
             </Button>
           </DialogFooter>

@@ -29,7 +29,7 @@ const cards: HeroCard[] = [
   {
     key: "food",
     title: "Restaurants",
-    offer: ["$10", "OFF"],
+    offer: ["DINING", "DEALS"],
     href: "/category/restaurants",
     art: "/hero/art/food.webp",
     icon: "restaurant",
@@ -40,7 +40,7 @@ const cards: HeroCard[] = [
   {
     key: "beauty",
     title: "Beauty & Spas",
-    offer: ["50%", "OFF"],
+    offer: ["BEAUTY", "SAVINGS"],
     href: "/category/beauty-&-spas",
     art: "/hero/art/beauty.webp",
     icon: "lotus",
@@ -61,7 +61,7 @@ const cards: HeroCard[] = [
   },
   {
     key: "coffee",
-    title: "Coffee & Teas",
+    title: "Coffee & Tea",
     offer: ["SUPER SAVINGS", ""],
     href: "/category/coffee-&-tea",
     art: "/hero/art/coffee.webp",
@@ -72,8 +72,8 @@ const cards: HeroCard[] = [
   },
   {
     key: "auto",
-    title: "Auto Services",
-    offer: ["OIL DEALS", ""],
+    title: "Automotive Services",
+    offer: ["OIL CHANGE", "DEALS"],
     href: "/category/auto-services",
     art: "/hero/art/auto.webp",
     icon: "wrench",
@@ -83,7 +83,7 @@ const cards: HeroCard[] = [
   },
   {
     key: "pets",
-    title: "Pets",
+    title: "Pet Services",
     offer: ["PET SAVINGS", ""],
     href: "/category/pets",
     art: "/hero/art/pets.webp",
@@ -94,8 +94,8 @@ const cards: HeroCard[] = [
   },
   {
     key: "shopping",
-    title: "Shopping",
-    offer: ["20%", "OFF"],
+    title: "Shopping & Products",
+    offer: ["SHOP", "LOCAL"],
     href: "/category/shopping",
     art: "/hero/art/shopping.webp",
     icon: "bag",
@@ -114,11 +114,20 @@ const moreCategoryLinks = [
   { label: "Nightlife", href: "/category/nightlife" },
   { label: "Active Life", href: "/category/active-life" },
   { label: "Education", href: "/category/education" },
+  { label: "Retail", href: "/category/retail" },
+  { label: "Publishing & Books", href: "/category/publishing-&-books" },
   { label: "Arts & Entertainment", href: "/category/arts-&-entertainment" },
   { label: "Travel & Activities", href: "/category/travel-&-activities" },
 ];
 
 const pct = (v: number, base: number) => `${(v / base) * 100}%`;
+
+// Longer offer lines step down in size so they never spill out of a card.
+const offerSize = ([first, rest]: [string, string]) => {
+  const length = `${first} ${rest}`.trim().length;
+  if (length > 14) return "hx-card__offer--xlong";
+  return length > 8 ? "hx-card__offer--long" : "";
+};
 
 const Hero: React.FC = () => {
   const [showMore, setShowMore] = useState(false);
@@ -134,7 +143,7 @@ const Hero: React.FC = () => {
             <span aria-hidden="true" />
           </p>
           <h1 id="hx-title" className="hx-title">
-            Shop Smart <em>Save Big</em>
+            Shop Smart. <em>Save Big.</em>
           </h1>
           <p className="hx-lede">
             Find the best local deals, discounts and offers near you. Your next
@@ -178,11 +187,7 @@ const Hero: React.FC = () => {
                 </span>
                 <span className="hx-card__text">
                   <span className="hx-card__title">{card.title}</span>
-                  <span
-                    className={`hx-card__offer${
-                      (card.offer[0] + card.offer[1]).length > 8 ? " hx-card__offer--long" : ""
-                    }`}
-                  >
+                  <span className={`hx-card__offer ${offerSize(card.offer)}`}>
                     <b>{card.offer[0]}</b>
                     {card.offer[1] ? <> {card.offer[1]}</> : null}
                   </span>

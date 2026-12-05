@@ -20,7 +20,19 @@ interface PageHeroProps {
   scene: SceneName;
   /** Optional tint for the scene (e.g. the category color) */
   accent?: string;
+  /** Colorful cut-out from the home page; pass null for a plain band */
+  art?: string | null;
 }
+
+// The same artwork as the home page, so inner pages feel like part of it.
+const SCENE_ART: Partial<Record<SceneName, string>> = {
+  observatory: "/hero/art/astronaut.webp",
+  directory: "/hero/art/shopping.webp",
+  street: "/hero/art/shopping.webp",
+  ideas: "/hero/art/rocket.webp",
+  gallery: "/hero/art/beauty.webp",
+  phone: "/hero/art/rocket.webp",
+};
 
 // Title band for inner public pages. Each page brings its own scene so the
 // site feels like one night sky with a different view on every page.
@@ -33,7 +45,9 @@ export default function PageHero({
   narrow = false,
   scene,
   accent,
+  art,
 }: PageHeroProps) {
+  const artwork = art === undefined ? SCENE_ART[scene] : art;
   return (
     <section
       className={cn(
@@ -42,6 +56,14 @@ export default function PageHero({
       )}
     >
       <SceneBackdrop name={scene} accent={accent} />
+      {artwork ? (
+        <img
+          src={artwork}
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-8 right-[6%] -z-[5] hidden max-h-[55%] w-auto max-w-[18rem] object-contain drop-shadow-[0_18px_30px_rgb(0_0_0/0.55)] lg:block"
+        />
+      ) : null}
       <div className={cn("mx-auto w-full", narrow ? "max-w-4xl" : "max-w-7xl")}>
         {crumbs?.length ? (
           <nav aria-label="Breadcrumb" className="mb-5">

@@ -5,7 +5,7 @@ import { SITE_URL } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "About Us",
-  description: "Learn more about Hopping Deals and how we support local businesses.",
+  description: "Hopping Deals connects local businesses directly with customers, with flat-fee campaigns and no sales commissions.",
   alternates: {
     canonical: "/about-us",
   },

@@ -6,6 +6,7 @@ import { Mail, Lock, ArrowLeft } from "lucide-react";
 import { toast } from "react-toastify";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import AuthShell, { AuthLink } from "@/components/shared/AuthShell";
 import { useAppDispatch, useAppSelector } from "@/hooks/use-redux";
@@ -103,31 +104,31 @@ const UserLogin = () => {
   return (
     <>
       <Seo
-        title="User sign in"
-        description="Sign in to your Hopping Deals account to save favorite promotions and discover local deals."
+        title="Log In"
+        description="Log in to your Hopping Deals account to save favorite promotions and discover local deals."
         pathname="/auth/login"
         noindex
       />
       <AuthShell
-        title="Welcome back"
-        subtitle="Log in to save deals and tag your favorite local spots."
+        title="Welcome Back"
+        subtitle="Log in to save deals and recommend your favorite local businesses."
         aside={{
           scene: "bags",
-          eyebrow: "For shoppers",
+          eyebrow: "For Shoppers",
           title: "Local deals, straight from the owners.",
           points: [
             "Save the deals you want to use later.",
-            "Tag businesses you’d like to see on Hopping Deals.",
-            "Set your city once and see what’s running nearby.",
+            "Recommend a business you’d like to see on Hopping Deals.",
+            "Choose your city and discover the latest deals near you.",
           ],
         }}
         footer={
           <>
             <p>
-              New here? <AuthLink href="/auth/register">Create an account</AuthLink>
+              New here? <AuthLink href="/auth/register">Create an Account</AuthLink>
             </p>
             <p>
-              Own a business? <AuthLink href="/business/login">Log in to the business portal</AuthLink>
+              Own a business? <AuthLink href="/business/login">Log in to the Business Portal</AuthLink>
             </p>
             <Link
               href="/"
@@ -170,9 +171,8 @@ const UserLogin = () => {
             </div>
             <div className="relative">
               <Lock className="pointer-events-none absolute left-3.5 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
+              <PasswordInput
                 id="password"
-                type="password"
                 autoComplete="current-password"
                 placeholder="Your password"
                 value={formData.password}
@@ -191,7 +191,7 @@ const UserLogin = () => {
             className="w-full"
             disabled={isLoaderActive}
           >
-            {isLoaderActive ? "Logging in…" : "Log in"}
+            {isLoaderActive ? "Logging in…" : "Log In"}
           </Button>
         </form>
       </AuthShell>

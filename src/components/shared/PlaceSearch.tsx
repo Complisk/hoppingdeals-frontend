@@ -163,7 +163,7 @@ const PlaceSearch: React.FC<PlaceSearchProps> = ({
           "w-full rounded-lg p-2 focus:outline-none focus:ring-2 disabled:cursor-not-allowed disabled:opacity-60",
           dark
             ? "border border-white/10 bg-[#0A1120] text-white placeholder:text-muted-foreground focus:ring-[#E31E24] focus:border-[#E31E24]/50"
-            : "h-11 border border-input bg-secondary/60 px-3.5 text-foreground placeholder:text-muted-foreground/70 focus:border-gold/60 focus:ring-ring/40",
+            : "h-11 border border-input bg-secondary/60 px-3.5 text-foreground placeholder:text-muted-foreground focus:border-gold/60 focus:ring-ring/40",
         )}
       />
 
@@ -175,7 +175,7 @@ const PlaceSearch: React.FC<PlaceSearchProps> = ({
         <p
           className={cn(
             "text-xs",
-            dark ? "text-muted-foreground/80" : "text-muted-foreground",
+            dark ? "text-muted-foreground" : "text-muted-foreground",
           )}
         >
           Loading Google Maps...
@@ -186,7 +186,7 @@ const PlaceSearch: React.FC<PlaceSearchProps> = ({
         <p
           className={cn(
             "text-xs",
-            dark ? "text-muted-foreground/80" : "text-muted-foreground",
+            dark ? "text-muted-foreground" : "text-muted-foreground",
           )}
         >
           Loading...
@@ -218,7 +218,7 @@ const PlaceSearch: React.FC<PlaceSearchProps> = ({
               <span
                 className={cn(
                   "text-xs",
-                  dark ? "text-muted-foreground/80" : "text-muted-foreground",
+                  dark ? "text-muted-foreground" : "text-muted-foreground",
                 )}
               >
                 {pred.types.includes("locality") ? "(City)" : "(State)"}

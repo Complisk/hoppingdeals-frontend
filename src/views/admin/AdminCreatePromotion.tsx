@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/select";
 import { Search, Check, MapPin, X } from "lucide-react";
 import { BUSINESS_CATEGORIES } from "@/constants";
+import { formatCategoryLabel } from "@/constants/categories";
 import { cn } from "@/lib/utils";
 import { normalizeWebsiteUrl } from "@/utils/websiteUrl";
 import { parseDateOnlyToLocal } from "@/utils/dateOnly";
@@ -320,7 +321,9 @@ const AdminCreatePromotion = () => {
   }, [promotionId]);
   // Filter categories based on search
   const filteredCategories = BUSINESS_CATEGORIES.filter((category) =>
-    category.toLowerCase().includes(categorySearch.toLowerCase()),
+    `${category} ${formatCategoryLabel(category)}`
+      .toLowerCase()
+      .includes(categorySearch.toLowerCase()),
   );
 
   // Handle keyboard navigation in category dropdown
@@ -562,7 +565,7 @@ const AdminCreatePromotion = () => {
           {/* Business Category Selection */}
           <div className="mt-6 space-y-3">
             <Label htmlFor="categories">
-              Business Categories (Select up to 2)
+              Business Categories (Select Up to 2)
             </Label>
             <div className="space-y-2">
               {/* Display selected categories as badges */}
@@ -574,13 +577,7 @@ const AdminCreatePromotion = () => {
                       className="flex items-center gap-2 bg-primary/10 border border-primary rounded-lg px-3 py-2"
                     >
                       <span className="text-sm font-medium text-primary">
-                        {category
-                          ?.split("-")
-                          ?.map(
-                            (word) =>
-                              word.charAt(0).toUpperCase() + word.slice(1),
-                          )
-                          ?.join(" ")}
+                        {formatCategoryLabel(category)}
                       </span>
                       <button
                         type="button"
@@ -680,14 +677,7 @@ const AdminCreatePromotion = () => {
                               )}
                             </div>
                             <span className="flex-1">
-                              {category
-                                ?.split("-")
-                                ?.map(
-                                  (word) =>
-                                    word.charAt(0).toUpperCase() +
-                                    word.slice(1),
-                                )
-                                ?.join(" ")}
+                              {formatCategoryLabel(category)}
                             </span>
                             {keyboardNavIndex === index && (
                               <span className="text-xs text-muted-foreground">

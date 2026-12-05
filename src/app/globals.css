@@ -50,7 +50,7 @@
     --secondary-foreground: 255 60% 92%;
 
     --muted: 257 44% 21%;
-    --muted-foreground: 253 40% 77%;
+    --muted-foreground: 252 62% 85%;
 
     --destructive: 0 84% 62%;
     --destructive-foreground: 0 0% 100%;
@@ -268,7 +268,7 @@
 
   /* Glass bar used for sticky headers and toolbars. */
   .hd-glass {
-    background: hsl(258 58% 10% / 0.8);
+    background: hsl(258 58% 10% / 0.96);
     backdrop-filter: blur(16px) saturate(140%);
     -webkit-backdrop-filter: blur(16px) saturate(140%);
   }
@@ -564,34 +564,36 @@
 }
 
 /* ── React DatePicker ────────────────────────────────────────────────────── */
-.react-datepicker {
+/* Prefixed with `html` so these beat the library stylesheet, which loads after
+   this file and would otherwise paint selectable days black on the dark popup. */
+html .react-datepicker {
   @apply bg-popover border border-border shadow-xl rounded-xl text-foreground;
   font-family: var(--font-outfit), "Outfit", system-ui, sans-serif;
 }
 
-.react-datepicker__header {
+html .react-datepicker__header {
   @apply bg-secondary/60 border-b border-border rounded-t-xl pt-4 pb-2;
 }
 
-.react-datepicker__current-month,
-.react-datepicker-time__header,
-.react-datepicker-year-header {
+html .react-datepicker__current-month,
+html .react-datepicker-time__header,
+html .react-datepicker-year-header {
   @apply text-foreground font-semibold text-base mb-2;
 }
 
-.react-datepicker__day-names {
+html .react-datepicker__day-names {
   @apply mt-2;
 }
 
-.react-datepicker__day-name {
+html .react-datepicker__day-name {
   @apply text-muted-foreground font-semibold text-xs;
 }
 
-.react-datepicker__month {
+html .react-datepicker__month {
   @apply m-2;
 }
 
-.react-datepicker__day {
+html .react-datepicker__day {
   @apply text-foreground hover:bg-accent rounded-lg transition-colors duration-150 font-medium;
   width: 2rem;
   height: 2rem;
@@ -599,81 +601,81 @@
   margin: 0.2rem;
 }
 
-.react-datepicker__day--selected {
+html .react-datepicker__day--selected {
   @apply bg-primary text-primary-foreground hover:bg-primary/90 font-bold;
 }
 
-.react-datepicker__day--keyboard-selected {
+html .react-datepicker__day--keyboard-selected {
   @apply bg-gold/25 text-foreground;
 }
 
-.react-datepicker__day--in-range {
+html .react-datepicker__day--in-range {
   @apply bg-primary/20 text-foreground;
 }
 
-.react-datepicker__day--in-selecting-range {
+html .react-datepicker__day--in-selecting-range {
   @apply bg-primary/25 text-foreground;
 }
 
-.react-datepicker__day--range-start,
-.react-datepicker__day--range-end {
+html .react-datepicker__day--range-start,
+html .react-datepicker__day--range-end {
   @apply bg-primary text-primary-foreground font-bold;
 }
 
-.react-datepicker__day--disabled {
+html .react-datepicker__day--disabled {
   @apply text-muted-foreground/30 hover:bg-transparent cursor-not-allowed;
 }
 
-.react-datepicker__day--today {
+html .react-datepicker__day--today {
   @apply font-bold border border-gold/60 bg-gold/10;
 }
 
-.react-datepicker__day--highlighted {
+html .react-datepicker__day--highlighted {
   @apply bg-gold/20 border border-gold;
 }
 
-.react-datepicker__day--outside-month {
+html .react-datepicker__day--outside-month {
   @apply text-muted-foreground/50;
 }
 
-.react-datepicker__time-container,
-.react-datepicker__time-container .react-datepicker__time,
-.react-datepicker__time-container .react-datepicker__time .react-datepicker__time-box {
+html .react-datepicker__time-container,
+html .react-datepicker__time-container .react-datepicker__time,
+html .react-datepicker__time-container .react-datepicker__time .react-datepicker__time-box {
   @apply bg-popover border-border;
 }
 
-.react-datepicker__time-list-item:hover {
+html .react-datepicker__time-list-item:hover {
   @apply !bg-accent;
 }
 
-.react-datepicker__time-list-item--selected {
+html .react-datepicker__time-list-item--selected {
   @apply !bg-primary;
 }
 
-.react-datepicker__navigation {
+html .react-datepicker__navigation {
   @apply top-4;
 }
 
-.react-datepicker__navigation-icon::before {
+html .react-datepicker__navigation-icon::before {
   @apply border-foreground;
   border-width: 2px 2px 0 0;
   height: 7px;
   width: 7px;
 }
 
-.react-datepicker__navigation:hover *::before {
+html .react-datepicker__navigation:hover *::before {
   @apply border-gold;
 }
 
-.react-datepicker__triangle {
+html .react-datepicker__triangle {
   @apply hidden;
 }
 
-.react-datepicker-popper {
+html .react-datepicker-popper {
   z-index: 9999 !important;
 }
 
-.react-datepicker__week {
+html .react-datepicker__week {
   @apply flex justify-around;
 }
 
@@ -1695,6 +1697,23 @@
   font-family: var(--font-outfit), "Outfit", system-ui, sans-serif;
 }
 
+/* The header sits over the artboard. Its buttons keep a fixed pixel height while
+   the headline's 9.4% offset shrinks with the screen, so move the artboard down
+   on anything but very wide screens to keep the two apart. */
+@media (min-width: 768px) {
+  .hx-stage {
+    margin-top: max(0px, calc(6rem - 4.4vw));
+  }
+  .hx-stage::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 72px;
+    background: linear-gradient(#070418, transparent);
+    pointer-events: none;
+  }
+}
+
 .hx-deco {
   position: absolute;
   pointer-events: none;
@@ -1734,11 +1753,11 @@
   justify-content: center;
   gap: 1.1cqw;
   margin: 0;
-  font-size: 0.78cqw;
+  font-size: clamp(11px, 0.92cqw, 16px);
   font-weight: 500;
   letter-spacing: 0.62em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.82);
+  color: #ffffff;
 }
 .hx-eyebrow span {
   display: block;
@@ -1770,7 +1789,7 @@
 .hx-lede {
   max-width: 22em;
   margin: 0.9cqw auto 0;
-  font-size: 0.98cqw;
+  font-size: clamp(14px, 1.08cqw, 20px);
   font-weight: 500;
   line-height: 1.4;
   color: #fff;
@@ -1912,6 +1931,9 @@
 }
 .hx-card__offer--long {
   font-size: 1.62cqw;
+}
+.hx-card__offer--xlong {
+  font-size: 1.38cqw;
 }
 .hx-card__offer b {
   font-weight: 900;
@@ -2058,7 +2080,7 @@
 .hx-more__link {
   padding: 0.4cqw 0.9cqw;
   border-radius: 999px;
-  font-size: 0.85cqw;
+  font-size: clamp(12px, 0.92cqw, 16px);
   font-weight: 600;
   color: #fff;
   text-decoration: none;
@@ -2077,7 +2099,7 @@
   .hx-stage {
     aspect-ratio: auto;
     min-height: 0;
-    padding: 132px 16px 36px;
+    padding: 150px 16px 36px;
     background-position: 50% 100%;
     background-size: auto 100%;
   }
@@ -2097,7 +2119,7 @@
     width: auto;
   }
   .hx-eyebrow {
-    font-size: 10px;
+    font-size: 11px;
     letter-spacing: 0.4em;
     gap: 10px;
   }
@@ -2201,8 +2223,9 @@
     height: 34px;
     border-width: 2px;
   }
-  .hx-card__title { font-size: 12px; }
-  .hx-card__offer { margin-top: 3px; font-size: 18px; }
+  .hx-card__title { font-size: 11.5px; }
+  .hx-card__offer { margin-top: 3px; font-size: 17px; }
+  .hx-card__offer--xlong { font-size: clamp(11px, 3.5vw, 15px); }
   .hx-card__explore {
     margin-top: 7px;
     padding: 5px 12px;

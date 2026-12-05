@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import { usePromotionService } from "@/services/promotionService";
 import { useUserLocation } from "@/utils/useUserLocation";
 import PromotionCard from "@/components/public/PromotionCard";
+import NoDealsState from "@/components/public/NoDealsState";
 import Header from "@/components/homePage/Header";
 import Footer from "@/components/homePage/Footer";
 import PageHero from "@/components/public/PageHero";
@@ -17,6 +18,17 @@ import {
 import { cn } from "@/lib/utils";
 import Seo from "@/components/seo/Seo";
 import { SITE_URL } from "@/lib/seo";
+
+// Home-page artwork that matches a category.
+const CATEGORY_ART: Record<string, string> = {
+  restaurants: "/hero/art/food.webp",
+  food: "/hero/art/food.webp",
+  "beauty-&-spas": "/hero/art/beauty.webp",
+  "home-services": "/hero/art/home.webp",
+  "coffee-&-tea": "/hero/art/coffee.webp",
+  "auto-services": "/hero/art/auto.webp",
+  pets: "/hero/art/pets.webp",
+};
 
 const CategoryPage = () => {
   const { category } = useParams<{ category?: string }>();
@@ -62,7 +74,7 @@ const CategoryPage = () => {
     window.addEventListener("locationChanged", handleLocationChange);
     return () =>
       window.removeEventListener("locationChanged", handleLocationChange);
-  }, []);
+  }, [category]);
 
   const categorySlug = (() => {
     try {
@@ -117,6 +129,7 @@ const CategoryPage = () => {
       <main className="min-h-screen">
         <PageHero
           scene="street"
+          art={CATEGORY_ART[categorySlug] || "/hero/art/shopping.webp"}
           accent={getTicketColors(categorySlug).light}
           title={categoryTitle}
           description={
@@ -189,25 +202,21 @@ const CategoryPage = () => {
                 onClick={fetchPromotions}
                 className="text-sm font-semibold text-gold underline-offset-4 hover:underline"
               >
-                Try again
+                Try Again
               </button>
             </div>
           ) : promotions.length === 0 ? (
-            <div className="hd-empty">
-              <p className="font-medium text-foreground">
-                No {categoryTitle.toLowerCase()} deals near you yet.
-              </p>
-              <p className="max-w-sm text-sm text-muted-foreground">
-                Try another category above, or change your location in the
-                header.
-              </p>
+            <NoDealsState
+              title={`No ${categoryTitle.toLowerCase()} deals available in your area yet.`}
+              description="Explore deals in another city, or try another category above."
+            >
               <Link
                 href="/"
                 className="mt-1 text-sm font-semibold text-gold underline-offset-4 hover:underline"
               >
-                Back to all deals
+                Back to All Deals
               </Link>
-            </div>
+            </NoDealsState>
           ) : (
             <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-5 lg:grid-cols-4">
               {promotions.map((promotion: any) => (

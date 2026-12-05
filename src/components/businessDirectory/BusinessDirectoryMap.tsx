@@ -18,6 +18,7 @@ import {
   X,
 } from "lucide-react";
 import { useGoogleMapsScript } from "@/hooks/useGoogleMapsScript";
+import { formatCategoryLabel } from "@/constants/categories";
 import BusinessLogo from "./BusinessLogo";
 import {
   formatPromotions,
@@ -44,6 +45,8 @@ const CENTER_BLUE = "#2563eb"; // tailwind blue-600
 const DEFAULT_CENTER = { lat: 39.5, lng: -98.35 }; // continental US
 const DEFAULT_ZOOM = 4;
 const FOCUS_ZOOM = 15;
+const CITY_ZOOM = 11;
+const STATE_ZOOM = 6;
 const TIGHT_BOUNDS_DEGREES = 0.01;
 const SELECTED_Z_INDEX = 999; // below clusters (1000 + count)
 
@@ -252,7 +255,8 @@ const fitToBusinesses = (g: any, map: any, businesses: MappableBusiness[]) => {
   map.fitBounds(bounds, 56);
 };
 
-// With a radius, frame the search circle; otherwise frame the pins.
+// With a radius, frame the search circle; with only a location, zoom to that
+// city; otherwise frame the pins.
 const fitView = (
   g: any,
   map: any,
@@ -261,6 +265,11 @@ const fitView = (
 ) => {
   if (area?.radiusMiles) {
     map.fitBounds(radiusBounds(area.center, area.radiusMiles), 16);
+    return;
+  }
+  if (area) {
+    map.setCenter({ lat: area.center.lat, lng: area.center.lng });
+    map.setZoom(area.center.broad ? STATE_ZOOM : CITY_ZOOM);
     return;
   }
   fitToBusinesses(g, map, businesses);
@@ -530,7 +539,9 @@ const BusinessDirectoryMap = ({
   const showAll = useCallback(() => {
     if (!mapRef.current) return;
     onSelectRef.current(null);
-    fitView(window.google.maps, mapRef.current, businesses, searchAreaRef.current);
+    // "Show all" means every pin in the current results; a radius still frames its circle.
+    const area = searchAreaRef.current;
+    fitView(window.google.maps, mapRef.current, businesses, area?.radiusMiles ? area : null);
   }, [businesses]);
 
   return (
@@ -553,9 +564,9 @@ const BusinessDirectoryMap = ({
 
       {mapsState.status === "error" && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-secondary/40 px-6 text-center">
-          <MapPinOff className="h-9 w-9 text-muted-foreground/60" />
+          <MapPinOff className="h-9 w-9 text-muted-foreground" />
           <p className="font-medium text-muted-foreground">Map unavailable</p>
-          <p className="max-w-xs text-sm text-muted-foreground/80">
+          <p className="max-w-xs text-sm text-muted-foreground">
             We couldn&apos;t load the map right now. You can still browse every
             business in the list.
           </p>
@@ -579,7 +590,7 @@ const BusinessDirectoryMap = ({
           className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-lg bg-card px-3 py-2 text-xs font-semibold text-foreground/85 shadow-md transition-colors hover:bg-accent/60 hover:text-primary-light"
         >
           <Maximize2 className="h-3.5 w-3.5" />
-          Show all
+          Show All
         </button>
       )}
 
@@ -590,7 +601,7 @@ const BusinessDirectoryMap = ({
               type="button"
               onClick={() => onSelect(null)}
               aria-label="Close preview"
-              className="absolute right-2 top-2 rounded-full p-1.5 text-muted-foreground/80 transition-colors hover:bg-accent hover:text-muted-foreground"
+              className="absolute right-2 top-2 rounded-full p-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-muted-foreground"
             >
               <X className="h-4 w-4" />
             </button>
@@ -600,12 +611,13 @@ const BusinessDirectoryMap = ({
                 key={selected.id}
                 name={selected.name}
                 logoUrl={selected.logoUrl}
+                category={selected.categories?.[0]}
                 size="sm"
               />
               <div className="min-w-0">
                 <p className="truncate font-bold text-foreground">{selected.name}</p>
                 <p className="text-xs text-muted-foreground">
-                  <span className="capitalize">{selected.businessType || "Business"}</span>
+                  <span>{formatCategoryLabel(selected.categories?.[0]) || "Local Business"}</span>
                   {typeof selected.distanceMiles === "number" &&
                     ` · ${formatDistance(selected.distanceMiles)} away`}
                 </p>
@@ -614,12 +626,16 @@ const BusinessDirectoryMap = ({
 
             {selected.businessAddress && (
               <p className="mt-3 flex items-start gap-1.5 text-sm text-muted-foreground">
-                <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground/80" />
+                <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground" />
                 <span className="line-clamp-2">{selected.businessAddress}</span>
               </p>
             )}
 
-            <p className="mt-2 flex items-center gap-1.5 text-sm font-semibold text-gold">
+            <p
+              className={`mt-2 flex items-center gap-1.5 text-sm font-semibold ${
+                selected.activePromotions ? "text-gold" : "text-muted-foreground"
+              }`}
+            >
               <Gift className="h-4 w-4" />
               {formatPromotions(selected.activePromotions)}
             </p>
@@ -629,7 +645,7 @@ const BusinessDirectoryMap = ({
                 href={`/business/${selected.id}`}
                 className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary-light"
               >
-                View business
+                View Business
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <a

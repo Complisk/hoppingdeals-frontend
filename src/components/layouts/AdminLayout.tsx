@@ -11,8 +11,8 @@ import DynamicSidebar, {
 import { cn } from "@/lib/utils";
 
 const EXTRA_TITLES: [string, string][] = [
-  ["/admin/create-promotion", "Create promotion"],
-  ["/admin/subscription-templates", "Subscription plans"],
+  ["/admin/create-promotion", "Create Promotion"],
+  ["/admin/subscription-templates", "Campaign Plans"],
   ["/admin/categories", "Categories"],
   ["/admin/locations", "Locations"],
 ];
@@ -151,14 +151,14 @@ const AdminLayout = ({ children }: { children: React.ReactNode }) => {
                   {adminUser.fullName || "Admin user"}
                 </p>
                 <p className="text-[11px] text-muted-foreground">
-                  {adminUser.isSuperAdmin ? "Super admin" : "Admin"}
+                  {adminUser.isSuperAdmin ? "Super Admin" : "Admin"}
                 </p>
               </div>
             </div>
             <button
               onClick={handleLogout}
-              title="Log out"
-              aria-label="Log out"
+              title="Log Out"
+              aria-label="Log Out"
               className="grid h-10 w-10 place-items-center rounded-xl border border-border text-muted-foreground transition-colors hover:border-destructive/50 hover:bg-destructive/10 hover:text-destructive"
             >
               <LogOut className="h-4 w-4" />

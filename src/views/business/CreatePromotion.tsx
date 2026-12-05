@@ -12,6 +12,23 @@ import {
 import { TextCustomizer } from "@/components/business/TextCustomizer";
 import { LocationTargeter } from "@/components/business/LocationTargeter";
 import { ScheduleAndPricing } from "@/components/business/ScheduleAndPricing";
+import {
+  LaunchReviewDialog,
+  type LaunchReview,
+} from "@/components/business/LaunchReviewDialog";
+import { useCampaignPlans } from "@/hooks/use-campaign-plans";
+import {
+  STATE_UPGRADE_PRICE,
+  getDurationDays,
+  pluralize,
+} from "@/constants/plans";
+import {
+  combineDateAndTime,
+  formatLocalDateOnly,
+  getBrowserTimeZone,
+  getScheduleError,
+} from "@/lib/campaignSchedule";
+import { createTextItem } from "@/lib/promotionText";
 import { Button } from "@/components/ui/button";
 import { AlertTriangle } from "lucide-react";
 import { toast } from "react-toastify";
@@ -43,28 +60,6 @@ interface ConflictPromotionSchedule {
   stopDate: string;
   stopTime: string;
 }
-
-const formatLocalDateOnly = (date: Date) => {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-};
-
-const combineDateAndTime = (date: Date, time: string) => {
-  const [hoursText, minutesText] = String(time || "").split(":");
-  const hours = Number(hoursText);
-  const minutes = Number(minutesText);
-
-  if (!Number.isInteger(hours) || !Number.isInteger(minutes)) {
-    return null;
-  }
-
-  const combined = new Date(date);
-  combined.setHours(hours, minutes, 0, 0);
-
-  return Number.isNaN(combined.getTime()) ? null : combined;
-};
 
 const CreatePromotion = ({
   isVisitor = false,
@@ -134,7 +129,7 @@ const CreatePromotion = ({
 
     if (!activeSubscription) {
       toast.info(
-        "Active subscription is required before using a promotion template.",
+        "An active campaign plan is required before using a promotion template.",
       );
       router.push("/business/subscription");
       return;
@@ -154,16 +149,7 @@ const CreatePromotion = ({
         setPromotionText(
           Array.isArray(template.text) && template.text.length
             ? template.text
-            : [
-                {
-                  id: Date.now().toString(),
-                  content: "",
-                  color: "#ffffff",
-                  fontSize: "24",
-                  x: 50,
-                  y: 50,
-                },
-              ],
+            : [createTextItem()],
         );
         setBackgroundColor(template.backgroundColor ?? null);
         setTemplateColors(
@@ -214,19 +200,32 @@ const CreatePromotion = ({
     };
   }, [shouldScrollToCustomization, loadingBusinessTemplate]);
 
-  const maxAllowedCities = isVisitor
-    ? 2
-    : hasActiveSubscription
-      ? Math.max(
-          0,
-          Number(
-            activeSubscription?.template?.freeCities ??
-              activeSubscription?.freeCities ??
-              0,
-          ),
-        )
-      : 2;
-  const maxAllowedStates = isVisitor ? null : null;
+  // The plan that sets limits: the active one, or the one being previewed.
+  const campaignPlans = useCampaignPlans();
+  const [selectedPlanId, setSelectedPlanId] = useState<string>("");
+  const previewPlan =
+    campaignPlans.find((plan) => plan.id === selectedPlanId) ||
+    campaignPlans.find((plan) => plan.recommended) ||
+    campaignPlans[0];
+  const planName: string = hasActiveSubscription
+    ? activeSubscription?.template?.name || "Active"
+    : previewPlan.name;
+  const planPrice = hasActiveSubscription
+    ? Number(activeSubscription?.template?.price || 0)
+    : previewPlan.price;
+  const durationDays = hasActiveSubscription
+    ? getDurationDays(activeSubscription?.template?.durationMonths)
+    : previewPlan.durationDays;
+  const maxAllowedCities = hasActiveSubscription
+    ? Math.max(
+        0,
+        Number(
+          activeSubscription?.template?.freeCities ??
+            activeSubscription?.freeCities ??
+            0,
+        ),
+      )
+    : previewPlan.cities;
   const freeStatesInPlan = Math.max(
     0,
     Number(
@@ -234,9 +233,10 @@ const CreatePromotion = ({
         ? (activeSubscription?.template?.freeStates ??
             activeSubscription?.freeStates ??
             0)
-        : 0,
+        : previewPlan.states,
     ),
   );
+  const [review, setReview] = useState<LaunchReview | null>(null);
 
   // Template & Text State
   const [selectedTemplate, setSelectedTemplate] = useState<string | null>(null);
@@ -246,21 +246,10 @@ const CreatePromotion = ({
   const [customImage, setCustomImage] = useState<string | null>(null);
   const [imageAsset, setImageAsset] = useState<PromotionImageAsset | null>(null);
   const [templateColors, setTemplateColors] = useState<string[] | null>(null);
-  const [promotionText, setPromotionText] = useState<any[]>([
-    {
-      id: Date.now().toString(),
-      content: "",
-      color: "#ffffff",
-      fontSize: "24",
-      x: 50,
-      y: 50,
-    },
+  const [promotionText, setPromotionText] = useState<any[]>(() => [
+    createTextItem(),
   ]);
-  const [textPosition, setTextPosition] = useState({ x: 50, y: 50 });
-  const [fontSize, setFontSize] = useState("24");
-  const [textColor, setTextColor] = useState("#ffffff");
   const [backgroundColor, setBackgroundColor] = useState(null);
-  const [showOverlay, setShowOverlay] = useState(true);
   const [promotionDescription, setPromotionDescription] = useState<string>("");
   const [websiteUrl, setWebsiteUrl] = useState<string>("");
 
@@ -307,6 +296,15 @@ const CreatePromotion = ({
     return result;
   };
 
+  useEffect(() => {
+    if (activeSubscriptionLoading) return;
+    if (selectedCities.length <= maxAllowedCities) return;
+    setSelectedCities((prev) => prev.slice(0, maxAllowedCities));
+    toast.info(
+      `The ${planName} plan includes ${pluralize(maxAllowedCities, "city", "cities")}. Extra cities were removed.`,
+    );
+  }, [maxAllowedCities, activeSubscriptionLoading]);
+
   // Schedule State
   const [startDate, setStartDate] = useState<Date | null>(null);
   const [endDate, setEndDate] = useState<Date | null>(null);
@@ -349,13 +347,13 @@ const CreatePromotion = ({
   // Location handlers
   const handleAddCity = (location: LocationItem) => {
     if (maxAllowedCities <= 0) {
-      toast.error("Your current subscription does not include city targeting.");
+      toast.error("Your campaign plan does not include city targeting.");
       return;
     }
 
     if (selectedCities.length >= maxAllowedCities) {
       toast.error(
-        `Maximum ${maxAllowedCities} cities allowed in your subscription plan`,
+        `The ${planName} plan includes up to ${pluralize(maxAllowedCities, "city", "cities")}.`,
       );
       return;
     }
@@ -417,49 +415,96 @@ const CreatePromotion = ({
     });
   };
 
-  // Run Promotion handler
-  const handleRunPromotion = async () => {
-    if (isVisitor) {
-      toast.error("You must be logged in to create promotions.");
-      return;
-    }
-    if (!activeSubscription) {
-      toast.error(
-        "Active subscription required. Please subscribe before creating promotions.",
-      );
-      router.push("/business/subscription");
-      return;
-    }
+  /** Checks the form and returns the schedule, or explains what is missing. */
+  const readSchedule = () => {
     if (!selectedTemplate && !customImage) {
-      toast.error("Please select a template or upload an image");
-      return;
+      toast.error("Please select a design or upload an image.");
+      return null;
     }
 
     if (selectedCities.length === 0 && selectedStates.length === 0) {
-      toast.error("Please add at least one state or city");
-      return;
+      toast.error("Please add at least one city or state.");
+      return null;
     }
 
     if (!startDate || !endDate || !startTime || !endTime) {
-      toast.error("Please select start/end date and time");
+      toast.error("Please select the start and end dates and times.");
+      return null;
+    }
+
+    if (websiteUrl.trim() && !normalizeWebsiteUrl(websiteUrl)) {
+      toast.error("Please enter a valid website URL.");
+      return null;
+    }
+
+    const scheduleError = getScheduleError({
+      startDate,
+      startTime,
+      endDate,
+      endTime,
+      durationDays,
+      planEndDate: activeSubscription?.endDate,
+    });
+    if (scheduleError) {
+      toast.error(scheduleError);
+      return null;
+    }
+
+    const startAt = combineDateAndTime(startDate, startTime);
+    const endAt = combineDateAndTime(endDate, endTime);
+    if (!startAt || !endAt) {
+      toast.error("Invalid start or end time.");
+      return null;
+    }
+
+    return { startAt, endAt };
+  };
+
+  const handleReviewPromotion = () => {
+    if (activeSubscriptionLoading) return;
+    const schedule = readSchedule();
+    if (!schedule) return;
+
+    const extraStates = Math.max(0, selectedStates.length - freeStatesInPlan);
+    setReview({
+      imageUrl: customImage || "",
+      backgroundColor,
+      text: promotionText,
+      cities: selectedCities.map((city) =>
+        [city.name, city.state_code].filter(Boolean).join(", "),
+      ),
+      states: selectedStates.map((state) => state.name),
+      startAt: schedule.startAt,
+      endAt: schedule.endAt,
+      scheduleEnabled: isVisitor || hasActiveSubscription ? scheduleEnabled : false,
+      planName,
+      planPrice,
+      planPaid: hasActiveSubscription,
+      extraStates,
+      stateCost: extraStates * STATE_UPGRADE_PRICE,
+    });
+  };
+
+  // Launch Promotion handler
+  const handleRunPromotion = async () => {
+    if (isVisitor) {
+      router.push("/business/register");
+      return;
+    }
+    if (!activeSubscription) {
+      router.push("/business/subscription");
+      return;
+    }
+    const schedule = readSchedule();
+    if (!schedule) {
+      setReview(null);
       return;
     }
 
     const normalizedWebsiteUrl = normalizeWebsiteUrl(websiteUrl);
-    if (websiteUrl.trim() && !normalizedWebsiteUrl) {
-      toast.error("Please enter a valid website URL.");
-      return;
-    }
-
-    const browserTimezone =
-      Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
-    const startLocalDateTime = combineDateAndTime(startDate, startTime);
-    const endLocalDateTime = combineDateAndTime(endDate, endTime);
-
-    if (!startLocalDateTime || !endLocalDateTime) {
-      toast.error("Invalid start/end time");
-      return;
-    }
+    const browserTimezone = getBrowserTimeZone();
+    const startLocalDateTime = schedule.startAt;
+    const endLocalDateTime = schedule.endAt;
 
     setLoading(true);
     setScheduleConflict(null);
@@ -468,7 +513,7 @@ const CreatePromotion = ({
       templateId: selectedTemplateId || undefined,
       businessTemplateId: selectedBusinessTemplateId || undefined,
       imageUrl: customImage || selectedTemplateId || "",
-      text: promotionText,
+      text: promotionText.filter((item) => String(item?.content || "").trim()),
       backgroundColor,
       cities: dedupeBy(selectedCities, cityKey),
       states: dedupeBy(selectedStates, stateKey),
@@ -529,6 +574,7 @@ const CreatePromotion = ({
       toast.error(err?.message || "Failed to create promotion");
     } finally {
       setLoading(false);
+      setReview(null);
     }
   };
 
@@ -546,10 +592,10 @@ const CreatePromotion = ({
           </h1>
           <p
             className={cn(
-              dark ? "text-muted-foreground/80" : "text-muted-foreground",
+              dark ? "text-muted-foreground" : "text-muted-foreground",
             )}
           >
-            Design, customize, and launch your promotion
+            Design, customize, and launch your promotion.
           </p>
         </div>
 
@@ -558,7 +604,7 @@ const CreatePromotion = ({
             <div className="flex items-center gap-2">
               <Spinner className="animate-spin h-5 w-5 text-foreground" />
               <span className="text-sm text-foreground">
-                Loading subscription...
+                Loading your plan...
               </span>
             </div>
           ) : (
@@ -571,7 +617,7 @@ const CreatePromotion = ({
                   if (end >= today) {
                     return (
                       <div className="rounded-lg bg-success/10 px-3 py-2 text-sm text-success">
-                        Active until :{" "}
+                        Campaign plan active until{" "}
                         {new Date(
                           activeSubscription.endDate,
                         ).toLocaleDateString("en-US", {
@@ -587,7 +633,7 @@ const CreatePromotion = ({
                       href="/business/subscription"
                       className="block rounded-lg bg-warning/10 px-3 py-2 text-sm text-warning"
                     >
-                      Subscription expired - renew
+                      Campaign plan expired. Choose a new plan.
                     </a>
                   );
                 })()
@@ -596,7 +642,7 @@ const CreatePromotion = ({
                   href="/business/subscription"
                   className="block rounded-lg bg-primary/10 px-3 py-2 text-sm text-primary-light"
                 >
-                  No active subscription - subscribe
+                  No active campaign plan. Choose a plan.
                 </a>
               )}
             </div>
@@ -608,7 +654,7 @@ const CreatePromotion = ({
           className={cn(
             "rounded-lg border px-3 py-2 text-sm",
             dark
-              ? "border-white/10 bg-white/[0.04] text-muted-foreground/80"
+              ? "border-white/10 bg-white/[0.04] text-muted-foreground"
               : "border-border bg-muted/30 text-muted-foreground",
           )}
         >
@@ -675,8 +721,17 @@ const CreatePromotion = ({
       >
         <LocationTargeter
           maxCities={maxAllowedCities}
-          maxStates={maxAllowedStates === null ? undefined : maxAllowedStates}
-          hasActiveSubscription={isVisitor ? true : hasActiveSubscription}
+          hasActiveSubscription={
+            isVisitor || activeSubscriptionLoading || hasActiveSubscription
+          }
+          planName={planName}
+          planOptions={
+            hasActiveSubscription || activeSubscriptionLoading
+              ? undefined
+              : campaignPlans
+          }
+          selectedPlanId={previewPlan.id}
+          onSelectPlan={setSelectedPlanId}
           selectedCities={selectedCities}
           selectedStates={selectedStates}
           onAddCity={handleAddCity}
@@ -769,6 +824,11 @@ const CreatePromotion = ({
           endDate={endDate}
           endTime={endTime}
           freeStatesIncluded={freeStatesInPlan}
+          durationDays={durationDays}
+          planName={planName}
+          planPrice={planPrice}
+          planPaid={hasActiveSubscription}
+          cityLimit={maxAllowedCities}
           onStartDateChange={(date: Date) => handleStartDateChange(date)}
           onStartTimeChange={setStartTime}
           onEndDateChange={(date: Date) => handleEndDateChange(date)}
@@ -778,15 +838,36 @@ const CreatePromotion = ({
           scheduleToggleDisabled={!isVisitor && !hasActiveSubscription}
           scheduleToggleHelpText={
             !isVisitor && !hasActiveSubscription
-              ? "Auto schedule is disabled until you have an active subscription."
+              ? "Automatic scheduling is available once you have an active campaign plan."
               : undefined
           }
-          onRunPromotion={handleRunPromotion}
+          onRunPromotion={handleReviewPromotion}
           selectedEndDate={activeSubscription?.endDate}
           isLoading={loading}
           theme={theme}
         />
       </section>
+
+      <LaunchReviewDialog
+        review={review}
+        isLoading={loading}
+        confirmLabel={
+          isVisitor
+            ? "Create Your Free Business Page"
+            : hasActiveSubscription
+              ? "Launch Promotion"
+              : "Choose a Campaign Plan"
+        }
+        note={
+          isVisitor
+            ? "Create your free business page to launch. This preview is not saved when you leave the page."
+            : hasActiveSubscription
+              ? undefined
+              : "You need an active campaign plan to launch. This preview is not saved when you leave the page."
+        }
+        onConfirm={handleRunPromotion}
+        onClose={() => setReview(null)}
+      />
     </div>
   );
 };

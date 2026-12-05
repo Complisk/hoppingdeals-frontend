@@ -14,6 +14,18 @@ import {
 } from "@/components/ui/tooltip";
 import DatePicker from "react-datepicker";
 import { parseDateOnlyToLocal } from "@/utils/dateOnly";
+import {
+  formatCampaignLength,
+  getLatestEndDate,
+  getScheduleError,
+  getTimeZoneLabel,
+} from "@/lib/campaignSchedule";
+import {
+  CAMPAIGN_DAYS_PER_MONTH,
+  STATE_UPGRADE_PRICE,
+  formatPrice,
+  pluralize,
+} from "@/constants/plans";
 import "react-datepicker/dist/react-datepicker.css";
 
 interface ScheduleAndPricingProps {
@@ -26,6 +38,13 @@ interface ScheduleAndPricingProps {
   endDate: Date | null;
   endTime: string;
   selectedEndDate?: string;
+  /** Longest campaign the plan allows, in days */
+  durationDays?: number;
+  planName?: string;
+  planPrice?: number;
+  /** True when an active plan already covers the campaign fee */
+  planPaid?: boolean;
+  cityLimit?: number;
   freeStatesIncluded?: number;
   stateUnitPrice?: number;
   isLoading?: boolean;
@@ -42,14 +61,20 @@ interface ScheduleAndPricingProps {
 }
 
 export const ScheduleAndPricing = ({
+  selectedCitiesCount,
   selectedStatesCount,
+  durationDays = CAMPAIGN_DAYS_PER_MONTH,
+  planName,
+  planPrice = 0,
+  planPaid = false,
+  cityLimit = 0,
   startDate,
   startTime,
   endDate,
   endTime,
   selectedEndDate,
   freeStatesIncluded = 0,
-  stateUnitPrice = 500,
+  stateUnitPrice = STATE_UPGRADE_PRICE,
   isLoading = false,
   scheduleEnabled,
   scheduleToggleDisabled = false,
@@ -67,8 +92,21 @@ export const ScheduleAndPricing = ({
   const perStatePrice = Math.max(0, Number(stateUnitPrice || 0));
   const extraStates = Math.max(0, selectedStatesCount - includedStates);
   const stateCost = extraStates * perStatePrice;
-  const totalCost = stateCost;
-  const maxDate = parseDateOnlyToLocal(selectedEndDate) || undefined;
+  const planCost = planPaid ? 0 : planPrice;
+  const totalCost = planCost + stateCost;
+  const planEnd = parseDateOnlyToLocal(selectedEndDate) || undefined;
+  const latestEndDate = getLatestEndDate(startDate, durationDays, selectedEndDate);
+  const scheduleError = getScheduleError({
+    startDate,
+    startTime,
+    endDate,
+    endTime,
+    durationDays,
+    planEndDate: selectedEndDate,
+  });
+  const lineClass = "flex justify-between items-start gap-3 text-xs";
+  const mutedClass = "text-muted-foreground";
+  const valueClass = cn("shrink-0 font-medium", dark ? "text-white" : "text-foreground");
   const [isScheduleTooltipOpen, setIsScheduleTooltipOpen] = useState(false);
   const [isPricingTooltipOpen, setIsPricingTooltipOpen] = useState(false);
 
@@ -94,7 +132,7 @@ export const ScheduleAndPricing = ({
         <span
           className={cn(
             "text-sm font-medium px-3 py-1 rounded-full",
-            dark ? "bg-card/10 text-muted-foreground/60" : "bg-secondary text-muted-foreground",
+            dark ? "bg-card/10 text-muted-foreground" : "bg-secondary text-muted-foreground",
           )}
         >
           Step 4
@@ -125,9 +163,9 @@ export const ScheduleAndPricing = ({
                 className="w-[calc(100vw-2rem)] max-w-sm text-left text-xs sm:text-base font-normal leading-relaxed bg-[rgb(2_4_10/0.90)] text-white border-white/20 backdrop-blur-[1px] animate-none data-[state=closed]:animate-none"
                 onEscapeKeyDown={() => setIsScheduleTooltipOpen(false)}
               >
-                Our suggestion is to run your promotion a bit earlier than the
-                actual start time (e.g., 1–5 PM today only), should run well
-                before 1:00 pm that day.
+                We suggest starting your promotion a little before your offer
+                begins. For a 1–5 PM offer, for example, start it well before
+                1:00 PM that day.
               </TooltipContent>
             </Tooltip>
           </TooltipProvider>
@@ -149,7 +187,7 @@ export const ScheduleAndPricing = ({
               dark ? "text-white" : undefined,
             )}
           >
-            Enable Auto Schedule
+            Enable Automatic Scheduling
           </span>
           <input
             type="checkbox"
@@ -165,11 +203,15 @@ export const ScheduleAndPricing = ({
         <p
           className={cn(
             "mt-2 text-xs",
-            dark ? "text-muted-foreground/80" : "text-muted-foreground",
+            dark ? "text-muted-foreground" : "text-muted-foreground",
           )}
         >
           {scheduleToggleHelpText ||
-            "When enabled, promotion starts and expires automatically at the selected date/time."}
+            "When enabled, your promotion automatically starts and ends at the selected dates and times."}
+        </p>
+        <p className="mt-2 text-xs text-muted-foreground">
+          Times are in your time zone: <strong>{getTimeZoneLabel(startDate || undefined)}</strong>.
+          Campaigns can run for up to {durationDays} days.
         </p>
       </div>
 
@@ -183,10 +225,9 @@ export const ScheduleAndPricing = ({
               : "bg-card border border-border",
           )}
         >
-          {/* <h4 className="font-medium text-foreground">Start Promotion Date</h4> */}
           <div className="space-y-2">
             <Label className={dark ? "text-white" : undefined}>
-              Start Promotion Date{" "}
+              Promotion Start Date
             </Label>
             <div className="relative">
               <DatePicker
@@ -195,7 +236,7 @@ export const ScheduleAndPricing = ({
                 selectsStart
                 startDate={startDate}
                 endDate={endDate}
-                maxDate={maxDate}
+                maxDate={planEnd}
                 minDate={new Date()}
                 className={cn(
                   "w-full rounded-lg p-2 focus:ring-2 focus:border-transparent transition-all",
@@ -215,10 +256,11 @@ export const ScheduleAndPricing = ({
           </div>
           <div className="space-y-2">
             <Label className={dark ? "text-white" : undefined}>
-              Start Promotion Time{" "}
+              Start Time
             </Label>
             <Input
               type="time"
+              aria-label="Start time"
               value={startTime}
               onChange={(e) => onStartTimeChange(e.target.value)}
               className={cn(
@@ -242,7 +284,7 @@ export const ScheduleAndPricing = ({
         >
           <div className="space-y-2">
             <Label className={dark ? "text-white" : undefined}>
-              End Promotion Date{" "}
+              Promotion End Date
             </Label>
             <div className="relative">
               <DatePicker
@@ -251,7 +293,7 @@ export const ScheduleAndPricing = ({
                 selectsEnd
                 startDate={startDate}
                 endDate={endDate}
-                maxDate={maxDate}
+                maxDate={latestEndDate}
                 minDate={startDate || new Date()}
                 className={cn(
                   "w-full rounded-lg p-2 focus:ring-2 focus:border-transparent transition-all",
@@ -272,10 +314,11 @@ export const ScheduleAndPricing = ({
           </div>
           <div className="space-y-2">
             <Label className={dark ? "text-white" : undefined}>
-              End Promotion Time{" "}
+              End Time
             </Label>
             <Input
               type="time"
+              aria-label="End time"
               value={endTime}
               onChange={(e) => onEndTimeChange(e.target.value)}
               className={cn(
@@ -328,68 +371,47 @@ export const ScheduleAndPricing = ({
                   className="w-[calc(100vw-2rem)] max-w-sm text-left text-xs sm:text-base font-normal leading-relaxed bg-[rgb(2_4_10/0.90)] text-white border-white/20 backdrop-blur-[1px] animate-none data-[state=closed]:animate-none"
                   onEscapeKeyDown={() => setIsPricingTooltipOpen(false)}
                 >
-                  Additional charges apply only if state(s) are added to this
-                  promotion. The state plan starts and ends after 30 calendar
-                  days. Otherwise, your promotion is covered by the plan you
-                  chose. Just click the “Run it” button to go live (first
-                  promotion will take around an hour to be approved by the
-                  system; afterward your next promotion should be
-                  instantaneous).
+                  Your campaign plan covers your cities. Each state you add is a
+                  statewide upgrade, charged on top of the plan and running for
+                  the same campaign. Select “Review & Launch Promotion” to check
+                  everything before going live. Your first promotion takes about
+                  an hour to be approved; later ones should be instant.
                 </TooltipContent>
               </Tooltip>
             </TooltipProvider>
           </h4>
 
           <div className="space-y-3 text-sm relative">
-            <div className="flex justify-between items-center text-xs">
-              <span
-                className={cn(
-                  dark ? "text-muted-foreground/80" : "text-muted-foreground",
-                )}
-              >
-                Free city included
+            <div className={lineClass}>
+              <span className={mutedClass}>
+                {planName ? `${planName} campaign plan` : "Campaign plan"}
+                <span className="block">
+                  {pluralize(selectedCitiesCount, "city", "cities")} selected
+                  {cityLimit ? ` of ${cityLimit} included` : ""}
+                </span>
+              </span>
+              <span className={valueClass}>
+                {planPaid ? "Already Paid" : formatPrice(planPrice)}
               </span>
             </div>
 
-            {stateCost > 0 && (
-              <div className="flex justify-between items-center text-xs">
-                <span
-                  className={cn(
-                    dark ? "text-muted-foreground/80" : "text-muted-foreground",
-                  )}
-                >
-                  {extraStates} Additional State{extraStates !== 1 ? "s" : ""} @
-                  ${perStatePrice}/each
-                </span>
-                <span
-                  className={cn(
-                    "font-medium",
-                    dark ? "text-white" : "text-foreground",
-                  )}
-                >
-                  ${stateCost}
+            <div className={lineClass}>
+              <span className={mutedClass}>
+                {extraStates > 0
+                  ? `Statewide upgrade: ${pluralize(extraStates, "state", "states")} × ${formatPrice(perStatePrice)}`
+                  : "Statewide upgrades"}
+              </span>
+              <span className={valueClass}>{formatPrice(stateCost)}</span>
+            </div>
+
+            {startDate && endDate && !scheduleError ? (
+              <div className={lineClass}>
+                <span className={mutedClass}>Campaign Length</span>
+                <span className={valueClass}>
+                  {formatCampaignLength(startDate, endDate)}
                 </span>
               </div>
-            )}
-            {stateCost === 0 && (
-              <div className="flex justify-between items-center text-xs">
-                <span
-                  className={cn(
-                    dark ? "text-muted-foreground/80" : "text-muted-foreground",
-                  )}
-                >
-                  Additional state charges
-                </span>
-                <span
-                  className={cn(
-                    "font-medium",
-                    dark ? "text-white" : "text-foreground",
-                  )}
-                >
-                  $0
-                </span>
-              </div>
-            )}
+            ) : null}
 
             <div
               className={cn(
@@ -405,7 +427,7 @@ export const ScheduleAndPricing = ({
                   dark ? "text-white" : "text-foreground",
                 )}
               >
-                Total:
+                {planPaid ? "Due Today" : "Total"}
               </span>
               <span
                 className={cn(
@@ -415,22 +437,31 @@ export const ScheduleAndPricing = ({
                     : "text-lg text-primary",
                 )}
               >
-                ${totalCost}
+                {formatPrice(totalCost)}
               </span>
             </div>
+            <p className="text-right text-xs text-muted-foreground">
+              All prices in USD
+            </p>
           </div>
+
+          {scheduleError ? (
+            <p role="alert" className="relative rounded-lg border border-warning/40 bg-warning/10 px-3 py-2 text-xs text-warning">
+              {scheduleError}
+            </p>
+          ) : null}
 
           {/* Run Button */}
           <Button
             onClick={onRunPromotion}
-            disabled={isLoading}
+            disabled={isLoading || Boolean(scheduleError)}
             className={cn(
-              "w-full mt-6",
+              "h-auto w-full whitespace-normal mt-6",
               dark &&
-                "bv-glow bg-[#E31E24] py-6 text-base font-black uppercase tracking-wider text-white hover:bg-[#b91621] transition-all duration-200 active:scale-95",
+                "bv-glow bg-[#E31E24] py-4 text-base font-black text-white hover:bg-[#b91621] transition-all duration-200 active:scale-95",
             )}
           >
-            {isLoading ? "Creating..." : "RUN IT"}
+            {isLoading ? "Creating..." : "Review & Launch Promotion"}
           </Button>
         </div>
       </div>

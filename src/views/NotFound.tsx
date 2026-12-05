@@ -15,7 +15,7 @@ const NotFound = () => {
         />
         <p className="font-display text-6xl font-bold text-gold">404</p>
         <h1 className="mt-4 text-2xl text-white">
-          This page hopped off the map
+          This Page Hopped Off the Map
         </h1>
         <p className="mt-3 text-white/75">
           The link may be old or mistyped. Head back and pick up the deals from
@@ -25,7 +25,7 @@ const NotFound = () => {
           href="/"
           className="mt-8 inline-flex h-11 items-center rounded-xl bg-primary px-6 text-sm font-semibold text-primary-foreground shadow-glow transition-colors hover:bg-primary-light"
         >
-          Back to home
+          Back to Home
         </a>
       </div>
     </main>

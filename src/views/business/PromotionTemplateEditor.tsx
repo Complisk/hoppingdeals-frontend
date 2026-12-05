@@ -10,26 +10,11 @@ import {
   type TemplateSelection,
 } from "@/components/business/TemplateSelector";
 import { useBusinessPromotionTemplateService } from "@/services/businessPromotionTemplateService";
+import { createTextItem, type PromoTextItem } from "@/lib/promotionText";
 
-interface TextItem {
-  id: string;
-  content: string;
-  color: string;
-  fontSize: string;
-  x: number;
-  y: number;
-}
+type TextItem = PromoTextItem;
 
-const createDefaultText = (): TextItem[] => [
-  {
-    id: Date.now().toString(),
-    content: "",
-    color: "#ffffff",
-    fontSize: "24",
-    x: 50,
-    y: 50,
-  },
-];
+const createDefaultText = (): TextItem[] => [createTextItem()];
 
 const PromotionTemplateEditor = () => {
   const router = useRouter();
@@ -117,7 +102,7 @@ const PromotionTemplateEditor = () => {
 
   const handleSaveTemplate = async () => {
     if (!canSubmit) {
-      toast.error("Template image is required");
+      toast.error("Please choose a design or upload an image.");
       return;
     }
 
@@ -165,7 +150,7 @@ const PromotionTemplateEditor = () => {
             {isEditMode ? "Edit Template" : "Create Template"}
           </h1>
           <p className="text-muted-foreground">
-            Build your style template now and save it for quick reuse
+            Build your template now and save it for quick reuse.
           </p>
         </div>
         <Button asChild variant="outline" className="w-full sm:w-auto">

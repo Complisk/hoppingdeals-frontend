@@ -23,6 +23,7 @@ import {
   type BusinessTaggingRow,
 } from "@/services/businessTaggingService";
 import { SceneBackdrop } from "@/components/art/Scene";
+import DealAlertsCard from "@/components/user/DealAlertsCard";
 
 interface TaggedBusiness {
   taggingId: string;
@@ -270,9 +271,11 @@ const UserProfile = () => {
               </div>
             </div>
 
+            <DealAlertsCard />
+
             <h2 className="mb-6 flex items-center gap-3 text-xl text-foreground">
               <span className="hd-sparkle" aria-hidden="true" />
-              Saved deals
+              Saved Deals
             </h2>
 
             {isLoadingWishlist ? (
@@ -294,7 +297,7 @@ const UserProfile = () => {
                   href="/"
                   className="text-sm font-semibold text-gold underline-offset-4 hover:underline"
                 >
-                  Browse deals
+                  Browse Deals
                 </Link>
               </div>
             ) : (
@@ -315,25 +318,26 @@ const UserProfile = () => {
           <div className="w-full lg:w-[380px] lg:shrink-0">
             <div className="mb-4">
               <h2 className="text-lg text-foreground md:text-xl">
-                Tag the local spots you want deals from
+                Recommend a Business
               </h2>
               <div className="grid gap-4">
                 <p className="mt-2 text-sm text-muted-foreground">
-                  Once we have enough users “tagged,” we will reach out to that
-                  business to join Hopping Deals!
+                  Tell us which local businesses you’d like to see deals from. Once
+                  enough people recommend one, our team will invite it to join
+                  Hopping Deals.
                 </p>
               </div>
             </div>
             <div className="hd-panel p-5 sm:p-6">
               <div className="mb-4 flex items-center justify-between">
                 <h3 className="text-base font-semibold text-foreground">
-                  Your tagged businesses
+                  Your Recommended Businesses
                 </h3>
 
                 <button
                   onClick={() => setShowSearchInput(!showSearchInput)}
                   disabled={isTaggingBusiness}
-                  aria-label="Tag a business"
+                  aria-label="Recommend a business"
                   className="flex h-9 w-9 items-center justify-center rounded-full bg-primary shadow-glow transition-colors hover:bg-primary-light"
                 >
                   {isTaggingBusiness ? (
@@ -372,7 +376,7 @@ const UserProfile = () => {
                   {isTaggingBusiness && (
                     <div className="flex items-center gap-2 text-xs text-muted-foreground">
                       <Spinner className="h-4 w-4 animate-spin" />
-                      Tagging business...
+                      Adding recommendation...
                     </div>
                   )}
                 </div>
@@ -386,7 +390,7 @@ const UserProfile = () => {
                 ) : taggedBusinesses.length === 0 ? (
                   <div className="rounded-xl border border-dashed border-border bg-secondary/30 py-6 text-center">
                     <p className="text-xs text-muted-foreground">
-                      No businesses tagged yet
+                      No recommendations yet
                     </p>
                   </div>
                 ) : (
@@ -485,9 +489,9 @@ const UserProfile = () => {
                         type="button"
                         onClick={() => handleDeleteTagging(business.taggingId)}
                         disabled={deletingTaggingId === business.taggingId}
-                        aria-label="Remove tag"
+                        aria-label="Remove recommendation"
                         className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:border-destructive/50 hover:bg-destructive/10 hover:text-destructive disabled:opacity-60"
-                        title="Remove tag"
+                        title="Remove recommendation"
                       >
                         {deletingTaggingId === business.taggingId ? (
                           <Spinner className="h-4 w-4 animate-spin" />

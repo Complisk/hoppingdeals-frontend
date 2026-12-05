@@ -1,5 +1,6 @@
 "use client";
 import React from "react";
+import Link from "next/link";
 import Header from "@/components/homePage/Header";
 import Footer from "@/components/homePage/Footer";
 import PageHero from "@/components/public/PageHero";
@@ -12,13 +13,13 @@ const Terms = () => {
       <Header />
       <div className="min-h-screen flex flex-col">
         <Seo
-          title="Terms of Use"
-          description="Read the Hopping Deals terms of use for platform access, business responsibilities, payments, and service limitations."
+          title="Terms of Service"
+          description="Read the Hopping Deals terms of service for platform access, business responsibilities, payments, and service limitations."
           pathname="/terms"
           structuredData={{
             "@context": "https://schema.org",
             "@type": "WebPage",
-            name: "Hopping Deals Terms of Use",
+            name: "Hopping Deals Terms of Service",
             url: `${SITE_URL}/terms`,
           }}
         />
@@ -27,9 +28,9 @@ const Terms = () => {
           <PageHero
             scene="lighthouse"
             narrow
-            title="Terms of use"
+            title="Terms of Service"
             description="Last updated January 7, 2026"
-            crumbs={[{ label: "Home", href: "/" }, { label: "Terms of use" }]}
+            crumbs={[{ label: "Home", href: "/" }, { label: "Terms of Service" }]}
           />
           <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 md:py-16">
             <div className="hd-panel p-6 sm:p-10">
@@ -40,7 +41,7 @@ const Terms = () => {
                   </h2>
                   <p>
                     By accessing or using the Hopping Deals platform, you agree to be
-                    bound by these Terms of Use and all applicable laws and
+                    bound by these Terms of Service and all applicable laws and
                     regulations. If you do not agree, you must not access or use
                     the platform.
                   </p>
@@ -172,7 +173,11 @@ const Terms = () => {
                     Hopping Deals collects and processes data in accordance with its
                     Privacy Policy. Hopping Deals does not sell personal data. Use of
                     the platform constitutes consent to data handling practices
-                    as described in that policy.
+                    as described in that policy. Read the{" "}
+                    <Link href="/privacy" className="text-gold underline underline-offset-4">
+                      Privacy Policy
+                    </Link>
+                    .
                   </p>
                 </section>
 
@@ -242,7 +247,7 @@ const Terms = () => {
                     16. Governing Law and Jurisdiction
                   </h2>
                   <p>
-                    These Terms of Use are governed by and construed in
+                    These Terms of Service are governed by and construed in
                     accordance with the laws of the jurisdiction in which
                     Hopping Deals is operated, without regard to conflict-of-law
                     principles.
@@ -254,7 +259,7 @@ const Terms = () => {
                     17. Changes to Terms
                   </h2>
                   <p>
-                    Hopping Deals may update these Terms of Use at any time.
+                    Hopping Deals may update these Terms of Service at any time.
                     Continued use of the platform after changes constitutes
                     acceptance of the revised terms.
                   </p>

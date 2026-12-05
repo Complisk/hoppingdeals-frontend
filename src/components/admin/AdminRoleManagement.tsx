@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useAppSelector } from "@/hooks/use-redux";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import {
   Dialog,
   DialogContent,
@@ -344,8 +345,7 @@ const AdminRoleManagement = () => {
 
               <div>
                 <label className="text-sm font-medium">Password</label>
-                <Input
-                  type="password"
+                <PasswordInput
                   placeholder="••••••••"
                   value={adminForm.password}
                   onChange={(e) =>
@@ -368,7 +368,7 @@ const AdminRoleManagement = () => {
                   className="rounded border-border"
                 />
                 <label htmlFor="superadmin" className="text-sm font-medium">
-                  Super Admin (Has all permissions)
+                  Super Admin (Has All Permissions)
                 </label>
               </div>
 

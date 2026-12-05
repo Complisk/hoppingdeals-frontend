@@ -4,7 +4,7 @@ import ResetPassword from "@/views/auth/ResetPassword";
 import PageLoader from "@/app/_components/Loader";
 
 export const metadata: Metadata = {
-  title: "Reset password",
+  title: "Reset Password",
   robots: { index: false, follow: false },
 };
 

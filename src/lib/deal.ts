@@ -1,22 +1,14 @@
 import { parseDateOnlyToLocal } from "@/utils/dateOnly";
+import { isOnlineBusiness } from "@/components/businessDirectory/types";
+import {
+  CATEGORY_DEFINITIONS,
+  formatCategoryLabel,
+  normalizeCategorySlug,
+} from "@/constants/categories";
+
+export { formatCategoryLabel };
 
 // Small display helpers shared by every deal (promotion) surface.
-
-const SMALL_WORDS = new Set(["and", "of", "the"]);
-
-/** "beauty-&-spas" → "Beauty & Spas" */
-export const formatCategoryLabel = (slug?: string | null) => {
-  if (!slug) return "";
-  return String(slug)
-    .split("-")
-    .filter(Boolean)
-    .map((word, index) =>
-      word === "&" || (index > 0 && SMALL_WORDS.has(word))
-        ? word
-        : word.charAt(0).toUpperCase() + word.slice(1),
-    )
-    .join(" ");
-};
 
 /** "Valid through May 19" (adds the year when it isn't this year). */
 export const formatValidThrough = (stopDate?: string | null) => {
@@ -34,10 +26,13 @@ export const formatValidThrough = (stopDate?: string | null) => {
 export const getDealBusinessName = (promotion: any) =>
   promotion?.business?.name || promotion?.metadata?.businessName || "";
 
-export const getDealAddress = (promotion: any) =>
-  promotion?.business?.businessAddress ||
-  promotion?.metadata?.businessAddress ||
-  "";
+/** Where the deal is redeemed: a street address, or "Online Business". */
+export const getDealAddress = (promotion: any): string =>
+  promotion?.business && isOnlineBusiness(promotion.business)
+    ? "Online Business"
+    : promotion?.business?.businessAddress ||
+      promotion?.metadata?.businessAddress ||
+      "";
 
 export const getDealDescription = (promotion: any) =>
   promotion?.metadata?.promotionDescription || "";
@@ -52,25 +47,10 @@ export const getDealPrimaryCategory = (promotion: any) => {
 };
 
 /** Categories offered for browsing (header menu, category page chips). */
-export const BROWSE_CATEGORIES: { label: string; slug: string }[] = [
-  { label: "Restaurants", slug: "restaurants" },
-  { label: "Beauty & Spas", slug: "beauty-&-spas" },
-  { label: "Home Services", slug: "home-services" },
-  { label: "Coffee & Tea", slug: "coffee-&-tea" },
-  { label: "Food", slug: "food" },
-  { label: "Auto Services", slug: "auto-services" },
-  { label: "Pets", slug: "pets" },
-  { label: "Shopping", slug: "shopping" },
-  { label: "Professional Services", slug: "professional-services" },
-  { label: "Health & Medical", slug: "health-&-medical" },
-  { label: "Event Planning & Services", slug: "event-planning-&-services" },
-  { label: "Hotels & Casinos", slug: "hotels-&-casinos" },
-  { label: "Nightlife", slug: "nightlife" },
-  { label: "Active Life", slug: "active-life" },
-  { label: "Education", slug: "education" },
-  { label: "Arts & Entertainment", slug: "arts-&-entertainment" },
-  { label: "Travel & Activities", slug: "travel-&-activities" },
-];
+export const BROWSE_CATEGORIES: { label: string; slug: string }[] =
+  CATEGORY_DEFINITIONS.filter((category) => category.browse).map(
+    ({ label, slug }) => ({ label, slug }),
+  );
 
 /** City/state the shopper picked in the header, if any. */
 export const readSavedLocationLabel = () => {
@@ -113,6 +93,8 @@ const TICKET_COLORS: Record<string, { light: string; dark: string }> = {
   "local-services": { light: "#7dd3fc", dark: "#0369a1" },
   "real-estate": { light: "#fdba74", dark: "#9a3412" },
   "mass-media": { light: "#a5b4fc", dark: "#3730a3" },
+  retail: { light: "#f9a8d4", dark: "#9d174d" },
+  "publishing-&-books": { light: "#d8b4fe", dark: "#6d28d9" },
   airline: { light: "#67e8f9", dark: "#0e7490" },
 };
 
@@ -120,6 +102,6 @@ const DEFAULT_TICKET = { light: "#f7c948", dark: "#a8650a" };
 
 export const getTicketColors = (slug?: string | null) => {
   if (!slug) return DEFAULT_TICKET;
-  const key = String(slug).trim().toLowerCase().replace(/\s+/g, "-");
+  const key = normalizeCategorySlug(slug);
   return TICKET_COLORS[key] || DEFAULT_TICKET;
 };

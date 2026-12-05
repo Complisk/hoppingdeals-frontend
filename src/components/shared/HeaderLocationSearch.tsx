@@ -7,11 +7,17 @@ interface HeaderLocationSearchProps {
   className?: string;
   /** Render white text — used inside the dark/overlay home header */
   light?: boolean;
+  /** Fixed button text. When set the button is a call to action, not the current city. */
+  triggerLabel?: string;
+  /** Where the search panel opens relative to the button */
+  align?: "left" | "center";
 }
 
 const HeaderLocationSearch: React.FC<HeaderLocationSearchProps> = ({
   className = "",
   light = false,
+  triggerLabel,
+  align = "left",
 }) => {
   const [currentLocation, setCurrentLocation] =
     useState<string>("Set Location");
@@ -210,23 +216,30 @@ const HeaderLocationSearch: React.FC<HeaderLocationSearchProps> = ({
     <div ref={containerRef} className={`relative ${className}`}>
       {/* Location Display / Trigger */}
       <button
+        type="button"
         onClick={() => setIsSearchOpen(!isSearchOpen)}
         aria-expanded={isSearchOpen}
         className={`group inline-flex min-h-9 items-center gap-2 rounded-full border px-3 py-1.5 text-sm transition-colors ${
-          light
-            ? "border-white/15 bg-[rgb(3_8_25/0.55)] text-white backdrop-blur-md hover:border-gold/60"
-            : "border-border bg-secondary/60 text-foreground hover:border-gold/60"
+          triggerLabel
+            ? "min-h-11 border-gold/60 bg-gold/10 px-5 font-semibold text-gold hover:bg-gold/20"
+            : light
+              ? "border-white/15 bg-[rgb(3_8_25/0.55)] text-white backdrop-blur-md hover:border-gold/60"
+              : "border-border bg-secondary/60 text-foreground hover:border-gold/60"
         }`}
       >
         <MapPin className="h-4 w-4 flex-shrink-0 text-primary-light transition-colors group-hover:text-gold" />
         <span className="font-medium truncate max-w-[200px]">
-          {currentLocation}
+          {triggerLabel ?? currentLocation}
         </span>
       </button>
 
       {/* Search Dropdown */}
       {isSearchOpen && (
-        <div className="absolute top-full left-0 z-50 mt-2 w-[min(20rem,calc(100vw-2rem))] rounded-2xl border border-border bg-popover p-3 text-popover-foreground shadow-xl">
+        <div
+          className={`absolute top-full z-50 mt-2 w-[min(20rem,calc(100vw-3rem))] rounded-2xl border border-border bg-popover p-3 text-left text-popover-foreground shadow-xl ${
+            align === "center" ? "left-1/2 -translate-x-1/2" : "left-0"
+          }`}
+        >
           <div className="mb-2">
             <p className="mb-2 text-xs text-muted-foreground">
               Find deals near a city or state
@@ -236,7 +249,7 @@ const HeaderLocationSearch: React.FC<HeaderLocationSearchProps> = ({
               value={query}
               onChange={(e) => handleSearchChange(e.target.value)}
               placeholder="Enter city name..."
-              className="h-10 w-full rounded-xl border border-input bg-secondary/60 px-3 text-sm text-foreground placeholder:text-muted-foreground/70 focus:border-gold/60 focus:outline-none focus:ring-2 focus:ring-ring/40"
+              className="h-10 w-full rounded-xl border border-input bg-secondary/60 px-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-gold/60 focus:outline-none focus:ring-2 focus:ring-ring/40"
               autoFocus
             />
           </div>

@@ -94,7 +94,7 @@ const BusinessPromotions = () => {
   const handleActivate = async (e: any, promotionId: string) => {
     e.stopPropagation();
     if (!hasActiveSubscription) {
-      toast.info("You need an active subscription to activate promotions.");
+      toast.info("You need an active campaign plan to activate promotions.");
       return;
     }
     try {
@@ -145,7 +145,7 @@ const BusinessPromotions = () => {
           <Button asChild variant="hero" size="sm" className="mt-1">
             <Link href="/business/create-promotion">
               <Plus className="h-4 w-4" />
-              Create promotion
+              Create Promotion
             </Link>
           </Button>
         </div>
@@ -163,7 +163,7 @@ const BusinessPromotions = () => {
             onDeactivate={handleDeactivate}
             actioningId={actioningId}
             activateDisabled={!hasActiveSubscription}
-            activateDisabledReason="Active subscription required to activate promotions"
+            activateDisabledReason="An active campaign plan is required to activate promotions"
           />
         ))}
       </div>
@@ -178,7 +178,7 @@ const BusinessPromotions = () => {
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl sm:text-3xl">My promotions</h1>
+          <h1 className="text-2xl sm:text-3xl">My Promotions</h1>
           <p className="mt-1 text-muted-foreground">
             Every promotion you’ve created, grouped by status.
           </p>
@@ -187,12 +187,12 @@ const BusinessPromotions = () => {
         <div className="flex flex-col gap-2 sm:flex-row">
           <Button variant="outline" asChild className="w-full sm:w-auto">
             <Link href="/business/promotion-templates">
-              <Layers className="h-4 w-4" /> Saved templates
+              <Layers className="h-4 w-4" /> Saved Templates
             </Link>
           </Button>
           <Button asChild variant="hero" className="w-full sm:w-auto">
             <Link href="/business/create-promotion">
-              <Plus className="h-4 w-4" /> Create promotion
+              <Plus className="h-4 w-4" /> Create Promotion
             </Link>
           </Button>
         </div>

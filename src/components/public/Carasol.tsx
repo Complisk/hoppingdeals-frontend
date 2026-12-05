@@ -97,7 +97,7 @@ const buildings = [
     alt: "Building 5",
   },
   {
-    id: "General Merchandise Store",
+    id: "General Merchandise",
     link: "general-merchandise-store",
     src: "/Capture_store-removebg-preview.png",
     alt: "Building 9",

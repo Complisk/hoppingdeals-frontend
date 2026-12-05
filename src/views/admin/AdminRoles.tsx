@@ -11,7 +11,7 @@ const AdminRolesPage = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl sm:text-3xl">Roles and admin access</h1>
+        <h1 className="text-2xl sm:text-3xl">Roles and Admin Access</h1>
         <p className="mt-1 text-muted-foreground">
           Decide what each admin role can see and change, then assign people to it.
         </p>

@@ -7,6 +7,8 @@
  *   "mypublicid"
  */
 export function extractCloudinaryPublicId(url: string): string | null {
+  // Built-in designs and inline colors are not Cloudinary deliveries.
+  if (!/^https?:/i.test(String(url || ""))) return null;
   try {
     const parsed = new URL(url);
     const parts = parsed.pathname.split("/");

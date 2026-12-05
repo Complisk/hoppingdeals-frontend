@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
 import fetchData from "@/utils/apiAction";
 import { Skeleton } from "@/components/ui/skeleton";
 import PromotionCard from "./PromotionCard";
+import NoDealsState from "./NoDealsState";
 
 // Columns per page: 2 on phones, 3 on tablets, 4 on desktop.
 function useColumns() {
@@ -23,12 +24,18 @@ function useColumns() {
   return columns;
 }
 
+export type CarouselStatus = "loading" | "content" | "empty" | "error";
+
 interface CategoryCarouselProps {
   title: string;
   /** Optional link for "See all" (e.g. a category page) */
   href?: string;
   categories?: string[];
   excludeCategories?: string[];
+  /** Render nothing when there are no deals; the parent shows one shared message */
+  hideWhenEmpty?: boolean;
+  hideError?: boolean;
+  onStatusChange?: (title: string, status: CarouselStatus) => void;
 }
 
 interface ArrowButtonProps {
@@ -93,7 +100,15 @@ const chunkItems = (items: CarouselItem[], size: number) => {
 };
 
 const CategoryCarousel = memo(
-  ({ title, href, categories, excludeCategories }: CategoryCarouselProps) => {
+  ({
+    title,
+    href,
+    categories,
+    excludeCategories,
+    hideWhenEmpty = false,
+    hideError = false,
+    onStatusChange,
+  }: CategoryCarouselProps) => {
     const columns = useColumns();
     const [promotions, setPromotions] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
@@ -260,6 +275,18 @@ const CategoryCarousel = memo(
         window.removeEventListener("locationChanged", handleLocationChange);
     }, [fetchPromotions]);
 
+    const status: CarouselStatus = loading
+      ? "loading"
+      : error
+        ? "error"
+        : promotions.length
+          ? "content"
+          : "empty";
+
+    useEffect(() => {
+      onStatusChange?.(title, status);
+    }, [onStatusChange, status, title]);
+
     const carouselPages = useMemo(() => {
       const items: CarouselItem[] = promotions.map((promotion) => ({
         type: "promotion",
@@ -393,7 +420,7 @@ const CategoryCarousel = memo(
               href={href}
               className="hidden shrink-0 text-sm font-medium text-gold underline-offset-4 hover:underline sm:inline"
             >
-              See all
+              See All
             </a>
           ) : null}
         </div>
@@ -436,6 +463,7 @@ const CategoryCarousel = memo(
     }
 
     if (error) {
+      if (hideError) return null;
       return shell(
         <div className="hd-empty">
           <p className="font-medium text-foreground">
@@ -446,23 +474,14 @@ const CategoryCarousel = memo(
             onClick={() => void fetchPromotions(1, true)}
             className="text-sm font-semibold text-gold underline-offset-4 hover:underline"
           >
-            Try again
+            Try Again
           </button>
         </div>,
       );
     }
 
     if (!promotions.length) {
-      return shell(
-        <div className="hd-empty">
-          <p className="font-medium text-foreground">
-            No deals here for your area yet.
-          </p>
-          <p className="max-w-sm text-sm text-muted-foreground">
-            Change your location in the header to see deals somewhere else.
-          </p>
-        </div>,
-      );
+      return hideWhenEmpty ? null : shell(<NoDealsState />);
     }
 
     return shell(

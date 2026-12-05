@@ -13,6 +13,7 @@ import PromotionCard from "@/components/public/PromotionCard";
 import { MapPin, Gift, Loader2, Building2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { SceneBackdrop } from "@/components/art/Scene";
+import BusinessLogo from "@/components/businessDirectory/BusinessLogo";
 
 const BusinessPublicPage = () => {
   const { id } = useParams<{ id: string }>();
@@ -61,8 +62,8 @@ const BusinessPublicPage = () => {
         ) : notFound || !business ? (
           <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-20">
             <div className="hd-empty">
-              <Building2 className="h-10 w-10 text-muted-foreground/60" />
-              <h1 className="text-xl text-foreground">Business not found</h1>
+              <Building2 className="h-10 w-10 text-muted-foreground" />
+              <h1 className="text-xl text-foreground">Business Not Found</h1>
               <p className="text-sm text-muted-foreground">
                 This business isn’t listed in the directory.
               </p>
@@ -70,7 +71,7 @@ const BusinessPublicPage = () => {
                 href="/hopping-deals-business-directory"
                 className="text-sm font-semibold text-gold underline-offset-4 hover:underline"
               >
-                Back to the directory
+                Back to the Directory
               </Link>
             </div>
           </main>
@@ -89,30 +90,24 @@ const BusinessPublicPage = () => {
                     href="/hopping-deals-business-directory"
                     className="hover:text-gold"
                   >
-                    Business directory
+                    Business Directory
                   </Link>
                 </nav>
                 <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
-                  <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-gold/60 bg-card text-4xl font-black text-gold shadow-[0_0_40px_hsl(var(--gold)/0.25)]">
-                    {business.logoUrl ? (
-                      <img
-                        src={business.logoUrl}
-                        alt={business.name}
-                        className="h-full w-full object-cover"
-                      />
-                    ) : (
-                      (business.name || "B").charAt(0).toUpperCase()
-                    )}
-                  </div>
+                  <BusinessLogo
+                    name={business.name}
+                    logoUrl={business.logoUrl}
+                    category={business.categories?.[0]}
+                    size="lg"
+                    className="rounded-full border-2 border-gold/60 shadow-[0_0_40px_hsl(var(--gold)/0.25)]"
+                  />
                   <div className="min-w-0">
                     <h1 className="text-3xl text-white drop-shadow-[0_3px_12px_rgb(0_0_0/0.6)] sm:text-4xl">
                       {business.name}
                     </h1>
                     <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-white/80">
-                      <span className="capitalize">
-                        {business.businessType || "Business"}
-                      </span>
-                      {business.businessAddress && (
+                      <span>{business.isOnline ? "Online Business" : "Local Business"}</span>
+                      {business.businessAddress && !business.isOnline && (
                         <span className="flex items-center gap-1.5">
                           <MapPin className="h-3.5 w-3.5 shrink-0 text-gold" />
                           {business.businessAddress}
@@ -160,7 +155,7 @@ const BusinessPublicPage = () => {
               ) : (
                 <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 md:gap-5 lg:grid-cols-4">
                   {promotions.map((promotion) => (
-                    <PromotionCard key={promotion.id} promotion={promotion} />
+                    <PromotionCard key={promotion.id} promotion={{ ...promotion, business }} />
                   ))}
                 </div>
               )}

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import AdminSubscriptionTemplates from "@/views/admin/AdminSubscriptionTemplates";
 
 export const metadata: Metadata = {
-  title: "Subscription Templates",
+  title: "Campaign Plans",
   robots: { index: false, follow: false },
 };
 

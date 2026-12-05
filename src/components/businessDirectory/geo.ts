@@ -8,7 +8,12 @@ export interface LatLng {
 
 export interface SearchCenter extends LatLng {
   label: string;
+  /** A whole state or country rather than a city, so no default radius */
+  broad?: boolean;
 }
+
+// Applied when a city is picked, so results and the map stay local.
+export const DEFAULT_RADIUS_MILES = 25;
 
 export const RADIUS_OPTIONS_MILES = [5, 10, 25, 50, 100] as const;
 
@@ -70,7 +75,7 @@ export const readSavedUserLocation = (): SearchCenter | null => {
       loc.city && loc.state_code
         ? `${loc.city}, ${loc.state_code}`
         : loc.city || loc.state || "Saved location";
-    return { lat: loc.lat, lng: loc.lng, label };
+    return { lat: loc.lat, lng: loc.lng, label, broad: !loc.city && Boolean(loc.state) };
   } catch {
     return null;
   }

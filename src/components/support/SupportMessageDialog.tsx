@@ -33,7 +33,7 @@ type Props = {
 };
 
 const SupportMessageDialog = ({
-  triggerLabel = "Message Support",
+  triggerLabel = "Contact Support",
   triggerClassName,
   triggerVariant = "secondary",
   triggerSize = "default",
@@ -107,12 +107,12 @@ const SupportMessageDialog = ({
       </DialogTrigger>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Support Message</DialogTitle>
+          <DialogTitle>Contact Support</DialogTitle>
         </DialogHeader>
 
         <form onSubmit={onSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label>I am a</Label>
+            <Label>I Am A</Label>
             <Select
               value={senderType}
               onValueChange={(v) => setSenderType(v as SupportSenderType)}
@@ -121,8 +121,8 @@ const SupportMessageDialog = ({
                 <SelectValue placeholder="Select type" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="customer">User</SelectItem>
-                <SelectItem value="business">Business owner</SelectItem>
+                <SelectItem value="customer">Shopper</SelectItem>
+                <SelectItem value="business">Business Owner</SelectItem>
               </SelectContent>
             </Select>
           </div>

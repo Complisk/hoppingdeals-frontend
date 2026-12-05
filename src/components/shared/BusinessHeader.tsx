@@ -83,7 +83,7 @@ const BusinessHeader: React.FC<BusinessHeaderProps> = ({ overlay = false }) => {
           <div className="flex items-center justify-end gap-2 sm:gap-4">
             {!isBusinessLoggedIn && (
               <Link href="/business/login" className="inline-flex h-10 items-center justify-center whitespace-nowrap rounded-xl border border-white/80 bg-[#d9232e] px-4 text-sm font-black text-white shadow-[0_8px_22px_-8px_rgb(217_35_46/0.8)] transition-[background-color,transform] hover:-translate-y-px hover:bg-[#b91621]">
-                Log in
+                Log In
               </Link>
             )}
             {isBusinessLoggedIn && (
@@ -123,19 +123,19 @@ const BusinessHeader: React.FC<BusinessHeaderProps> = ({ overlay = false }) => {
                     <MenuItem icon={<Info />} label="About Us" to="/about-us" />
                     <MenuItem
                       icon={<Building2 />}
-                      label="Hopping Deals Business Directory"
+                      label="Business Directory"
                       to="/hopping-deals-business-directory"
                     />
                     {!isBusinessLoggedIn && (
                       <>
                         <MenuItem
                           icon={<LogIn />}
-                          label="Login"
+                          label="Log In"
                           to="/business/login"
                         />
                         <MenuItem
                           icon={<UserPlus />}
-                          label="Register"
+                          label="Create Account"
                           to="/business/register"
                         />
                       </>
@@ -149,7 +149,7 @@ const BusinessHeader: React.FC<BusinessHeaderProps> = ({ overlay = false }) => {
                         />
                         <MenuItem
                           icon={<LogOut />}
-                          label="Logout"
+                          label="Log Out"
                           onClick={handleLogout}
                         />
                       </>

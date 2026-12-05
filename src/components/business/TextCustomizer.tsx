@@ -11,10 +11,22 @@ import {
   Trash2,
   Crop,
   Image as ImageIcon,
+  AlignCenter,
+  AlignLeft,
+  AlignRight,
+  Bold,
+  Italic,
 } from "lucide-react";
+import {
+  PROMO_FONTS,
+  createTextItem,
+  type PromoTextAlign,
+  type PromoTextItem,
+} from "@/lib/promotionText";
 import { cn } from "@/lib/utils";
 import { PromotionVisualCard } from "../shared/PromotionVisualCard";
 import { useEffect, useState } from "react";
+import type React from "react";
 import { Textarea } from "../ui/textarea";
 import Cropper from "react-easy-crop";
 import type { Area } from "react-easy-crop";
@@ -27,14 +39,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import Spinner from "@/components/shared/Spinner";
 import { normalizeWebsiteUrl } from "@/utils/websiteUrl";
 
-interface TextItem {
-  id: string;
-  content: string;
-  color: string;
-  fontSize: string;
-  x: number;
-  y: number;
-}
+type TextItem = PromoTextItem;
 
 interface TextCustomizerProps {
   selectedTemplate: string | null;
@@ -122,14 +127,9 @@ export const TextCustomizer = ({
   }, [customImage]);
 
   const handleAddText = () => {
-    const newTextItem: TextItem = {
-      id: Date.now().toString(),
-      content: "",
-      color: "#ffffff",
-      fontSize: "24",
-      x: 50,
+    const newTextItem: TextItem = createTextItem({
       y: 50 + ((textItems.length * 10) % 40),
-    };
+    });
     const newItems = [...textItems, newTextItem];
     setTextItems(newItems);
     setSelectedTextIndex(newItems.length - 1);
@@ -357,6 +357,15 @@ export const TextCustomizer = ({
         imageUrl={activeImage}
         backgroundColor={backgroundColor}
         text={textItems}
+        textEditing={
+          isCropOpen
+            ? undefined
+            : {
+                selectedIndex: selectedTextIndex,
+                onSelect: setSelectedTextIndex,
+                onMove: (index, x, y) => handleUpdateText(index, { x, y }),
+              }
+        }
         className={cn(
           "w-full aspect-[4/3] rounded-lg overflow-hidden",
           dark
@@ -370,7 +379,7 @@ export const TextCustomizer = ({
               <ImageIcon className="h-6 w-6 text-muted-foreground" />
             </div>
             <div>
-              <p className="text-sm font-semibold text-muted-foreground/60">
+              <p className="text-sm font-semibold text-muted-foreground">
                 Your promotion preview appears here
               </p>
               <p className="mt-1 text-xs text-muted-foreground">
@@ -380,6 +389,11 @@ export const TextCustomizer = ({
           </div>
         )}
       </PromotionVisualCard>
+      {activeImage && textItems.length > 0 ? (
+        <p className="text-xs text-muted-foreground">
+          Drag any text on the preview to move it.
+        </p>
+      ) : null}
     </div>
   );
 
@@ -406,7 +420,7 @@ export const TextCustomizer = ({
         </div>
         <div className="flex items-center gap-2">
           <Label className={cn("text-xs", dark && "text-white")}>
-            Crop ratio
+            Crop Ratio
           </Label>
           <select
             value={cropMode}
@@ -479,14 +493,14 @@ export const TextCustomizer = ({
     <div className="space-y-4">
       <div>
         <Label className={dark ? "text-white" : undefined}>
-          Promotion Description Text
+          Promotion Description
         </Label>
         <Textarea
           maxLength={650}
           rows={7}
           value={promotionDescription || ""}
           onChange={(e) => onPromotionDescriptionChange?.(e.target.value)}
-          placeholder="Short description for the promotion"
+          placeholder="Add a short description of your promotion"
           className={cn(
             "w-full p-2 rounded-lg resize-y text-sm whitespace-pre-wrap",
             dark
@@ -497,7 +511,7 @@ export const TextCustomizer = ({
         <div
           className={cn(
             "w-full text-end mt-2 text-xs pointer-events-none",
-            dark ? "text-muted-foreground/80" : "text-muted-foreground",
+            dark ? "text-muted-foreground" : "text-muted-foreground",
           )}
         >
           {(promotionDescription || "").length}/650
@@ -507,7 +521,7 @@ export const TextCustomizer = ({
       {canEditWebsiteUrl && (
         <div>
           <Label className={dark ? "text-white" : undefined}>
-            Company Website{" "}
+            Business Website
           </Label>
           <Input
             type="text"
@@ -528,6 +542,30 @@ export const TextCustomizer = ({
         </div>
       )}
     </div>
+  );
+
+  const styleToggle = (
+    label: string,
+    pressed: boolean,
+    onClick: () => void,
+    content: React.ReactNode,
+  ) => (
+    <button
+      key={label}
+      type="button"
+      title={label}
+      aria-label={label}
+      aria-pressed={pressed}
+      onClick={onClick}
+      className={cn(
+        "inline-flex h-9 min-w-9 items-center justify-center rounded-lg border px-2.5 text-xs font-semibold transition-colors",
+        pressed
+          ? "border-gold bg-gold/15 text-gold"
+          : "border-border text-muted-foreground hover:border-gold/50 hover:text-foreground",
+      )}
+    >
+      {content}
+    </button>
   );
 
   const renderControlsPanel = () => (
@@ -562,10 +600,10 @@ export const TextCustomizer = ({
             <p
               className={cn(
                 "text-sm text-center py-4",
-                dark ? "text-muted-foreground/80" : "text-muted-foreground",
+                dark ? "text-muted-foreground" : "text-muted-foreground",
               )}
             >
-              No text elements yet. Click "Add Text" to create one.
+              No text elements yet. Select “Add Text” to create one.
             </p>
           ) : (
             textItems.map((item, index) => (
@@ -586,12 +624,12 @@ export const TextCustomizer = ({
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium truncate text-white">
-                      {item.content || "Empty text"}
+                      {item.content || "New Text Element"}
                     </p>
                     <p
                       className={cn(
                         "text-xs",
-                        dark ? "text-muted-foreground/80" : "text-muted-foreground",
+                        dark ? "text-muted-foreground" : "text-muted-foreground",
                       )}
                     >
                       Position: ({item.x}, {item.y}) • Size: {item.fontSize}px
@@ -600,6 +638,7 @@ export const TextCustomizer = ({
                   <Button
                     size="sm"
                     variant="ghost"
+                    aria-label="Delete text element"
                     onClick={(e) => {
                       e.stopPropagation();
                       handleDeleteText(index);
@@ -622,7 +661,7 @@ export const TextCustomizer = ({
         <>
           <div className="space-y-2">
             <Label className={dark ? "text-white" : undefined}>
-              Text Content
+              Enter Your Promotional Text
             </Label>
             <Textarea
               value={currentText.content}
@@ -631,7 +670,7 @@ export const TextCustomizer = ({
                   content: e.target.value,
                 })
               }
-              placeholder="Enter text"
+              placeholder="Enter your promotional text"
               className={cn(
                 "w-full p-2 rounded-lg resize-none text-lg",
                 dark
@@ -644,8 +683,11 @@ export const TextCustomizer = ({
 
           <div className="space-y-2">
             <Label className={dark ? "text-white" : undefined}>
-              Position (Use Arrows)
+              Adjust Text Position
             </Label>
+            <p className="text-xs text-muted-foreground">
+              Drag the text on the preview, or use the arrows.
+            </p>
             <div className="flex items-center justify-center gap-2">
               <div className="grid grid-cols-3 gap-1">
                 <div />
@@ -656,6 +698,7 @@ export const TextCustomizer = ({
                     dark &&
                       "border-white/15 bg-transparent text-white hover:bg-card/10 hover:text-white",
                   )}
+                  aria-label="Move text up"
                   onClick={() => handleMoveText("up")}
                 >
                   <ArrowUp className="h-4 w-4" />
@@ -668,6 +711,7 @@ export const TextCustomizer = ({
                     dark &&
                       "border-white/15 bg-transparent text-white hover:bg-card/10 hover:text-white",
                   )}
+                  aria-label="Move text left"
                   onClick={() => handleMoveText("left")}
                 >
                   <ArrowLeft className="h-4 w-4" />
@@ -676,7 +720,7 @@ export const TextCustomizer = ({
                   className={cn(
                     "w-9 h-9 rounded border flex items-center justify-center text-xs",
                     dark
-                      ? "border-white/15 text-muted-foreground/60"
+                      ? "border-white/15 text-muted-foreground"
                       : "border-border text-muted-foreground",
                   )}
                 >
@@ -689,6 +733,7 @@ export const TextCustomizer = ({
                     dark &&
                       "border-white/15 bg-transparent text-white hover:bg-card/10 hover:text-white",
                   )}
+                  aria-label="Move text right"
                   onClick={() => handleMoveText("right")}
                 >
                   <ArrowRight className="h-4 w-4" />
@@ -701,12 +746,82 @@ export const TextCustomizer = ({
                     dark &&
                       "border-white/15 bg-transparent text-white hover:bg-card/10 hover:text-white",
                   )}
+                  aria-label="Move text down"
                   onClick={() => handleMoveText("down")}
                 >
                   <ArrowDown className="h-4 w-4" />
                 </Button>
                 <div />
               </div>
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <Label className={dark ? "text-white" : undefined}>Font</Label>
+            <select
+              aria-label="Font"
+              value={currentText.fontFamily || "default"}
+              onChange={(e) =>
+                handleUpdateText(selectedTextIndex, {
+                  fontFamily: e.target.value,
+                })
+              }
+              className={cn(
+                "w-full rounded-lg p-2",
+                dark
+                  ? "border border-white/15 bg-[#0A1120] text-white"
+                  : "border border-border bg-background",
+              )}
+            >
+              {PROMO_FONTS.map((font) => (
+                <option key={font.value} value={font.value}>
+                  {font.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="space-y-2">
+            <Label className={dark ? "text-white" : undefined}>Text Style</Label>
+            <div className="flex flex-wrap gap-2">
+              {styleToggle("Bold", currentText.bold !== false, () =>
+                handleUpdateText(selectedTextIndex, {
+                  bold: currentText.bold === false,
+                }),
+                <Bold className="h-4 w-4" />,
+              )}
+              {styleToggle("Italic", Boolean(currentText.italic), () =>
+                handleUpdateText(selectedTextIndex, {
+                  italic: !currentText.italic,
+                }),
+                <Italic className="h-4 w-4" />,
+              )}
+              {(
+                [
+                  ["left", "Align Left", <AlignLeft key="l" className="h-4 w-4" />],
+                  ["center", "Align Center", <AlignCenter key="c" className="h-4 w-4" />],
+                  ["right", "Align Right", <AlignRight key="r" className="h-4 w-4" />],
+                ] as [PromoTextAlign, string, React.ReactNode][]
+              ).map(([value, label, icon]) =>
+                styleToggle(
+                  label,
+                  (currentText.align || "center") === value,
+                  () => handleUpdateText(selectedTextIndex, { align: value }),
+                  icon,
+                ),
+              )}
+              {styleToggle("Shadow", currentText.shadow !== false, () =>
+                handleUpdateText(selectedTextIndex, {
+                  shadow: currentText.shadow === false,
+                }),
+                "Shadow",
+              )}
+              {styleToggle("Outline", Boolean(currentText.outline), () =>
+                handleUpdateText(selectedTextIndex, {
+                  outline: !currentText.outline,
+                }),
+                "Outline",
+              )}
             </div>
           </div>
 
@@ -763,7 +878,7 @@ export const TextCustomizer = ({
 
       <div className="space-y-2">
         <Label className={dark ? "text-white" : undefined}>
-          Image Opacity
+          Image Darkening
         </Label>
         <select
           value={backgroundColor ?? 0}
@@ -775,10 +890,13 @@ export const TextCustomizer = ({
               : "border border-border bg-background",
           )}
         >
-          <option value={0}>0%</option>
-          <option value={50}>50%</option>
-          <option value={70}>70%</option>
+          <option value={0}>None (Full Brightness)</option>
+          <option value={50}>Medium (50% Darker)</option>
+          <option value={70}>Strong (70% Darker)</option>
         </select>
+        <p className="text-xs text-muted-foreground">
+          Darken the image so light text is easier to read.
+        </p>
       </div>
     </>
   );
@@ -789,7 +907,7 @@ export const TextCustomizer = ({
         <span
           className={cn(
             "text-sm font-medium px-3 py-1 rounded-full",
-            dark ? "bg-card/10 text-muted-foreground/60" : "bg-secondary text-muted-foreground",
+            dark ? "bg-card/10 text-muted-foreground" : "bg-secondary text-muted-foreground",
           )}
         >
           Step 2

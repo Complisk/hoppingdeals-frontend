@@ -3,6 +3,13 @@ import { useCallback, useState } from "react";
 import { MapPin, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import PlaceSearch from "@/components/shared/PlaceSearch";
+import {
+  STATE_UPGRADE_PRICE,
+  formatPrice,
+  formatUsd,
+  pluralize,
+  type CampaignPlan,
+} from "@/constants/plans";
 import HelpTooltipTrigger from "@/components/shared/HelpTooltipTrigger";
 import {
   Tooltip,
@@ -47,6 +54,12 @@ interface LocationTargeterProps {
   onRemoveCity: (id: string) => void;
   onAddState: (location: LocationItem) => void;
   onRemoveState: (id: string) => void;
+  /** Name of the plan that sets the city limit */
+  planName?: string;
+  /** Offered when no plan is active yet */
+  planOptions?: CampaignPlan[];
+  selectedPlanId?: string;
+  onSelectPlan?: (planId: string) => void;
   theme?: "light" | "dark";
 }
 
@@ -60,6 +73,10 @@ export const LocationTargeter = ({
   onRemoveCity,
   onAddState,
   onRemoveState,
+  planName,
+  planOptions,
+  selectedPlanId,
+  onSelectPlan,
   theme = "light",
 }: LocationTargeterProps) => {
   const dark = theme === "dark";
@@ -108,7 +125,7 @@ export const LocationTargeter = ({
         <span
           className={cn(
             "text-sm font-medium px-3 py-1 rounded-full",
-            dark ? "bg-card/10 text-muted-foreground/60" : "bg-secondary text-muted-foreground",
+            dark ? "bg-card/10 text-muted-foreground" : "bg-secondary text-muted-foreground",
           )}
         >
           Step 3
@@ -139,14 +156,57 @@ export const LocationTargeter = ({
                 className="w-[calc(100vw-2rem)] max-w-sm text-left text-xs sm:text-base font-normal leading-relaxed bg-[rgb(2_4_10/0.90)] text-white border-white/20 backdrop-blur-[1px] animate-none data-[state=closed]:animate-none"
                 onEscapeKeyDown={() => setIsLocationTooltipOpen(false)}
               >
-                Pick the city you want to target users in. All plans have the
-                option to edit city changes (once per day). Great for targeting
-                your surrounding cities!
+                Pick the cities where you want customers to see your promotion.
+                You can change them during the campaign. It’s a good way to
+                reach neighboring cities too.
               </TooltipContent>
             </Tooltip>
           </TooltipProvider>
         </h3>
       </div>
+
+      <p className="-mt-4 text-sm text-muted-foreground">
+        Select cities and states based on your campaign plan.
+      </p>
+
+      {planOptions?.length && onSelectPlan ? (
+        <fieldset>
+          <legend className="mb-2 text-sm font-semibold text-foreground">
+            Choose a Campaign Plan
+          </legend>
+          <div className="grid gap-3 sm:grid-cols-3">
+            {planOptions.map((option) => (
+              <label
+                key={option.id}
+                className={cn(
+                  "cursor-pointer rounded-xl border p-3 transition-colors focus-within:ring-2 focus-within:ring-gold",
+                  option.id === selectedPlanId
+                    ? "border-gold bg-gold/10"
+                    : "border-border hover:border-gold/50",
+                )}
+              >
+                <input
+                  type="radio"
+                  name="campaign-plan"
+                  className="sr-only"
+                  checked={option.id === selectedPlanId}
+                  onChange={() => onSelectPlan(option.id)}
+                />
+                <span className="flex items-center justify-between gap-2">
+                  <span className="font-semibold text-foreground">{option.name}</span>
+                  <span className="font-display font-bold text-gold">
+                    {formatPrice(option.price)}
+                  </span>
+                </span>
+                <span className="mt-1 block text-xs text-muted-foreground">
+                  Up to {pluralize(option.cities, "city", "cities")} ·{" "}
+                  {option.durationDays} days
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      ) : null}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div
@@ -169,11 +229,14 @@ export const LocationTargeter = ({
             <p
               className={cn(
                 "text-xs mt-1",
-                dark ? "text-muted-foreground/80" : "text-muted-foreground",
+                dark ? "text-muted-foreground" : "text-muted-foreground",
               )}
             >
-              Max {cityLimit} {cityLimit === 1 ? "city" : "cities"} and{" "}
-              {isStateLimited ? `${stateLimit} state` : "multiple states"}
+              {planName ? `${planName} plan: ` : ""}up to{" "}
+              {pluralize(cityLimit, "city", "cities")} included ({selectedCities.length} selected).{" "}
+              {isStateLimited
+                ? `Up to ${pluralize(Number(stateLimit), "state", "states")}.`
+                : `Each statewide upgrade is ${formatUsd(STATE_UPGRADE_PRICE)}.`}
             </p>
           </div>
 
@@ -186,8 +249,8 @@ export const LocationTargeter = ({
                   : "border-warning/40 bg-warning/10 text-warning",
               )}
             >
-              You do not have an active subscription. Please subscribe before
-              creating or activating promotions.
+              You don’t have an active campaign plan yet. Choose one before
+              launching or activating a promotion.
             </div>
           )}
 
@@ -210,16 +273,16 @@ export const LocationTargeter = ({
               <p
                 className={cn(
                   "text-xs",
-                  dark ? "text-muted-foreground/80" : "text-muted-foreground",
+                  dark ? "text-muted-foreground" : "text-muted-foreground",
                 )}
               >
-                No city targeting is included in your subscription plan.
+                No city targeting is included in your campaign plan.
               </p>
             )}
 
             <div>
               <label>
-                State{isStateLimited && stateLimit === 1 ? " (max 1)" : ""}
+                Statewide Upgrade{isStateLimited && stateLimit === 1 ? " (max 1)" : ""}
               </label>
               <PlaceSearch
                 searchType="state"
@@ -235,7 +298,7 @@ export const LocationTargeter = ({
                 <p
                   className={cn(
                     "mt-1 text-xs",
-                    dark ? "text-muted-foreground/80" : "text-muted-foreground",
+                    dark ? "text-muted-foreground" : "text-muted-foreground",
                   )}
                 >
                   State limit reached.
@@ -295,18 +358,20 @@ export const LocationTargeter = ({
                     <span
                       className={cn(
                         "text-xs ml-2",
-                        dark ? "text-muted-foreground/80" : "text-muted-foreground",
+                        dark ? "text-muted-foreground" : "text-muted-foreground",
                       )}
                     >
                       {city.state_name} | City
                     </span>
                   </div>
                   <button
+                    type="button"
+                    aria-label={`Remove ${city.name}`}
                     onClick={() => onRemoveCity(String(city.id || ""))}
                     className={cn(
                       "text-xs",
                       dark
-                        ? "text-muted-foreground/80 hover:text-[#FF6B6F]"
+                        ? "text-muted-foreground hover:text-[#FF6B6F]"
                         : "text-muted-foreground hover:text-destructive",
                     )}
                   >
@@ -330,18 +395,20 @@ export const LocationTargeter = ({
                     <span
                       className={cn(
                         "text-xs ml-2",
-                        dark ? "text-muted-foreground/80" : "text-muted-foreground",
+                        dark ? "text-muted-foreground" : "text-muted-foreground",
                       )}
                     >
                       State
                     </span>
                   </div>
                   <button
+                    type="button"
+                    aria-label={`Remove ${state.name}`}
                     onClick={() => onRemoveState(String(state.id || ""))}
                     className={cn(
                       "text-xs",
                       dark
-                        ? "text-muted-foreground/80 hover:text-[#FF6B6F]"
+                        ? "text-muted-foreground hover:text-[#FF6B6F]"
                         : "text-muted-foreground hover:text-destructive",
                     )}
                   >

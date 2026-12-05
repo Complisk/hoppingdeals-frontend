@@ -4,7 +4,15 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { useSubscriptionService } from "@/services/subscriptionService";
 import { useSubscriptionTemplateService } from "@/services/subscriptionTemplateService";
-import { Check } from "lucide-react";
+import { Check, Clock } from "lucide-react";
+import {
+  COMING_SOON_FEATURES,
+  STATE_UPGRADE_PRICE,
+  formatPrice,
+  formatUsd,
+  getDurationDays,
+  getPlanFeatures,
+} from "@/constants/plans";
 import type { SubscriptionTemplate } from "@/services/subscriptionTemplateService";
 import { toast } from "react-toastify";
 import { cn } from "@/lib/utils";
@@ -45,22 +53,12 @@ const CARD_STYLES: CardStyle[] = [
   },
 ];
 
-const getPlanFeatures = (template: SubscriptionTemplate): string[] => {
-  const cities = Number(template.freeCities || 0);
-  const states = Number(template.freeStates || 0);
-  const durationMonths = Number(template.durationMonths || 1);
-
-  return [
-    `1 active promotion (${durationMonths}-month campaign - modify anytime during the run)`,
-    `Target ${cities} ${cities === 1 ? "city" : "cities"}`,
-    states > 0
-      ? `Includes ${states} ${states === 1 ? "state" : "states"} targeting`
-      : "City-focused targeting",
-    "Track QR Code Scans",
-    "Realtime Analytics Dashboard",
-    "Schedule Start Date in Advance",
-  ];
-};
+const getFeatures = (template: SubscriptionTemplate): string[] =>
+  getPlanFeatures({
+    cities: Number(template.freeCities || 0),
+    states: Number(template.freeStates || 0),
+    durationDays: getDurationDays(template.durationMonths),
+  });
 
 const SubscriptionPage = () => {
   const { checkout, getActive } = useSubscriptionService();
@@ -83,7 +81,7 @@ const SubscriptionPage = () => {
 
         const sessionId = searchParams.get("session_id");
         if (sessionId) {
-          toast.success("Subscription activated successfully!");
+          toast.success("Your campaign plan is active!");
           setTimeout(() => {
             router.push(`/business/subscription-success?session_id=${sessionId}`);
           }, 1000);
@@ -109,7 +107,7 @@ const SubscriptionPage = () => {
         }
       } catch (error: any) {
         console.error(error);
-        toast.error("Failed to load subscription data");
+        toast.error("Failed to load campaign plans");
       } finally {
         setTemplatesLoading(false);
       }
@@ -135,7 +133,7 @@ const SubscriptionPage = () => {
 
       toast.error("Checkout failed");
     } catch (err: any) {
-      toast.error(err.message || "Subscription failed");
+      toast.error(err.message || "Checkout failed");
     } finally {
       setSubscribingTemplateId(null);
     }
@@ -143,10 +141,11 @@ const SubscriptionPage = () => {
 
   return (
     <div className="w-full">
-      <h1 className="text-2xl sm:text-3xl">Campaign plans</h1>
+      <h1 className="text-2xl sm:text-3xl">Campaign Plans</h1>
       <p className="mb-10 mt-1 text-muted-foreground">
-        Pick the reach you need. Each plan is a one-time fee for a 30-day
-        campaign.
+        Pick the reach you need. Each plan is a flat fee for a 30-day campaign,
+        and statewide upgrades are {formatUsd(STATE_UPGRADE_PRICE)} per state in
+        addition to your plan.
       </p>
 
       {templatesLoading ? (
@@ -159,7 +158,7 @@ const SubscriptionPage = () => {
             No plans are available right now.
           </p>
           <p className="text-sm text-muted-foreground">
-            Message support from the site footer and we’ll help you get set up.
+            Use Contact Support in the site footer and we’ll help you get set up.
           </p>
         </div>
       ) : (
@@ -168,7 +167,7 @@ const SubscriptionPage = () => {
             const isActive =
               activeSubscription?.subscriptionTemplateId === template.id;
             const cardStyle = CARD_STYLES[index] || CARD_STYLES[2];
-            const planFeatures = getPlanFeatures(template);
+            const planFeatures = getFeatures(template);
 
             return (
               <div
@@ -196,17 +195,19 @@ const SubscriptionPage = () => {
                   >
                     {isActive ? (
                       <span className="mb-2 rounded-full bg-success px-3 py-0.5 text-xs font-bold text-success-foreground">
-                        Your current plan
+                        Your Current Plan
                       </span>
                     ) : cardStyle.highlight ? (
                       <span className="mb-2 rounded-full bg-gold px-3 py-0.5 text-xs font-bold text-gold-foreground">
-                        Most popular
+                        Recommended
                       </span>
                     ) : null}
                     <p className="font-display text-2xl font-semibold text-white">
                       {template.name}
                     </p>
-                    <p className="text-sm text-white/75">30-day campaign</p>
+                    <p className="text-sm text-white/85">
+                      {getDurationDays(template.durationMonths)}-day campaign
+                    </p>
                   </div>
 
                   <div className="hd-ticket-tear" aria-hidden="true" />
@@ -214,10 +215,13 @@ const SubscriptionPage = () => {
                   <div className="flex flex-grow flex-col p-7">
                     <div className="text-center">
                       <p className="font-display text-5xl font-bold text-white">
-                        ${Number(template.price).toFixed(0)}
+                        {formatPrice(Number(template.price))}
+                        <span className="ml-2 align-middle font-sans text-base font-semibold text-white/75">
+                          USD
+                        </span>
                       </p>
                       <p className="mt-2 text-sm text-gold">
-                        Flat fee per campaign. No subscription.
+                        Flat fee per campaign.
                       </p>
                       {isActive && activeSubscription?.endDate && (
                         <p className="mt-3 text-sm font-semibold text-success">
@@ -242,6 +246,14 @@ const SubscriptionPage = () => {
                           </span>
                         </li>
                       ))}
+                      {COMING_SOON_FEATURES.map((feature) => (
+                        <li key={feature} className="flex items-start gap-3">
+                          <Clock className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
+                          <span className="text-sm leading-relaxed text-muted-foreground">
+                            Coming soon: {feature}
+                          </span>
+                        </li>
+                      ))}
                     </ul>
 
                     <Button
@@ -252,7 +264,7 @@ const SubscriptionPage = () => {
                       onClick={() => handleSubscribe(template)}
                     >
                       {isActive ? (
-                        "Current plan"
+                        "Current Plan"
                       ) : subscribingTemplateId === template.id ? (
                         <Spinner className="h-5 w-5" color="currentColor" />
                       ) : (

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import UserRegister from "@/views/auth/UserRegister";
 
 export const metadata: Metadata = {
-  title: "Create account",
+  title: "Create Account",
   robots: { index: false, follow: false },
 };
 

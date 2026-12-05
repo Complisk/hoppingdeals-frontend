@@ -78,7 +78,7 @@ const PromotionTemplates = () => {
   const handleUseTemplate = (template: BusinessPromotionTemplate) => {
     if (!hasActiveSubscription) {
       toast.info(
-        "You need an active subscription before using a promotion template.",
+        "You need an active campaign plan before using a promotion template.",
       );
       router.push("/business/subscription");
       return;
@@ -107,7 +107,7 @@ const PromotionTemplates = () => {
     <div className="space-y-6 sm:space-y-8">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl sm:text-3xl">Saved templates</h1>
+          <h1 className="text-2xl sm:text-3xl">Saved Templates</h1>
           <p className="mt-1 text-muted-foreground">
             Reuse a design to launch your next promotion faster.
           </p>
@@ -116,7 +116,7 @@ const PromotionTemplates = () => {
         <Button asChild variant="hero" className="w-full sm:w-auto">
           <Link href="/business/promotion-templates/create">
             <Plus className="h-4 w-4" />
-            New template
+            New Template
           </Link>
         </Button>
       </div>
@@ -128,14 +128,14 @@ const PromotionTemplates = () => {
           </div>
         ) : templates.length === 0 ? (
           <div className="hd-empty">
-            <p className="font-medium text-foreground">No saved templates yet</p>
+            <p className="font-medium text-foreground">No Saved Templates Yet</p>
             <p className="max-w-sm text-sm text-muted-foreground">
               Design a banner once and reuse it for every promotion you run.
             </p>
             <Button asChild variant="hero" size="sm" className="mt-1">
               <Link href="/business/promotion-templates/create">
                 <Plus className="h-4 w-4" />
-                Create your first template
+                Create Your First Template
               </Link>
             </Button>
           </div>
@@ -188,7 +188,7 @@ const PromotionTemplates = () => {
                       title={
                         hasActiveSubscription
                           ? "Use this template"
-                          : "Subscription required before use"
+                          : "Choose a campaign plan before use"
                       }
                     >
                       <Wand2 className="mr-1 h-4 w-4" />

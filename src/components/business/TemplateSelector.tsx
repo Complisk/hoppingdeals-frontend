@@ -8,6 +8,10 @@ import { uploadImageToCloudinary } from "@/utils/cloudinaryUtils";
 import { cn } from "@/lib/utils";
 import OptimizeImage from "../shared/OptimizeImage";
 import Spinner from "@/components/shared/Spinner";
+import {
+  BUILT_IN_TEMPLATES,
+  TEMPLATE_GROUPS,
+} from "@/constants/promoTemplates";
 import HelpTooltipTrigger from "@/components/shared/HelpTooltipTrigger";
 import {
   Tooltip,
@@ -36,6 +40,11 @@ const PRESET_COLOR_TEMPLATES = [
     imageUrl: buildSolidColorDataUrl("#1f9bf9"),
   },
 ];
+
+const PLAIN_COLORS_GROUP = "Plain Colors";
+const ALL_GROUP = "All";
+const UPLOAD_INSTRUCTIONS =
+  "Accepted formats: JPEG, PNG, and WebP. Maximum file size: 10 MB. Minimum image dimension: 900 pixels on the shortest side.";
 
 const UploadTemplateTooltip = () => {
   const [open, setOpen] = useState(false);
@@ -77,8 +86,8 @@ const UploadTemplateTooltip = () => {
               className="w-full sm:w-60 shrink-0 rounded object-cover"
             />
             <span>
-              Choose a template and customize your banner by adding numerous
-              text lines individually and adjusting color variations.
+              Choose a template or upload your own image, then add text
+              elements and adjust their style and colors.
             </span>
           </div>
         </TooltipContent>
@@ -92,6 +101,8 @@ interface TemplateItemProps {
   id: string;
   cloudinaryPublicId?: string;
   colors?: string[];
+  imageUrl?: string;
+  label?: string;
   isSelected: boolean;
   onSelectId: (id: string) => void;
   dark?: boolean;
@@ -102,6 +113,8 @@ const TemplateItem = memo(
     id,
     cloudinaryPublicId,
     colors,
+    imageUrl,
+    label,
     isSelected,
     onSelectId,
     dark = false,
@@ -112,7 +125,11 @@ const TemplateItem = memo(
 
     return (
       <button
+        type="button"
         onClick={handleClick}
+        title={label}
+        aria-label={label ? `Use the ${label} design` : "Use this design"}
+        aria-pressed={isSelected}
         className={cn(
           "relative aspect-[4/3] overflow-hidden rounded-lg border transition-all",
           dark
@@ -129,6 +146,14 @@ const TemplateItem = memo(
       >
         {cloudinaryPublicId ? (
           <OptimizeImage publicId={cloudinaryPublicId} className=" " />
+        ) : imageUrl ? (
+          <img
+            src={imageUrl}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            className="h-full w-full object-cover"
+          />
         ) : (
           <div
             className="w-full h-full"
@@ -188,6 +213,7 @@ export const TemplateSelector = memo(
     const [uploadedTemplates, setUploadedTemplates] = useState<Template[]>([]);
     const [loadingTemplates, setLoadingTemplates] = useState(false);
     const [uploadingImage, setUploadingImage] = useState(false);
+    const [group, setGroup] = useState(ALL_GROUP);
 
     // fetch templates once
     useEffect(() => {
@@ -244,6 +270,18 @@ export const TemplateSelector = memo(
           return;
         }
 
+        const builtIn = BUILT_IN_TEMPLATES.find(
+          (template) => template.id === id,
+        );
+        if (builtIn) {
+          onTemplateSelect({
+            id: builtIn.id,
+            imageUrl: builtIn.imageUrl,
+            templateId: null,
+          });
+          return;
+        }
+
         const preset = PRESET_COLOR_TEMPLATES.find(
           (template) => template.id === id,
         );
@@ -261,6 +299,25 @@ export const TemplateSelector = memo(
 
     return (
       <div className="space-y-6">
+        <div className="flex items-center gap-2">
+          <span
+            className={cn(
+              "text-sm font-medium px-3 py-1 rounded-full",
+              dark ? "bg-card/10 text-muted-foreground" : "bg-secondary text-muted-foreground",
+            )}
+          >
+            Step 1
+          </span>
+          <h3
+            className={cn(
+              "text-lg font-semibold",
+              dark ? "text-white" : "text-foreground",
+            )}
+          >
+            Choose Your Design
+          </h3>
+        </div>
+
         {/* UPLOAD AREA */}
         <input
           type="file"
@@ -269,10 +326,12 @@ export const TemplateSelector = memo(
           onChange={handleUpload}
           className="hidden"
         />
-        <div className="flex items-center">
-          <div
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <button
+            type="button"
+            disabled={uploadingImage}
             className={cn(
-              "p-4 border-2 border-dashed cursor-pointer transition-all",
+              "shrink-0 p-4 text-left border-2 border-dashed cursor-pointer transition-all",
               dark
                 ? cn(
                     "border-white/20 bg-white/[0.03] text-white hover:border-[#E31E24]/60",
@@ -286,7 +345,7 @@ export const TemplateSelector = memo(
             )}
             onClick={() => fileInputRef.current?.click()}
           >
-            <div className="flex items-center gap-4">
+            <span className="flex items-center gap-4">
               {uploadingImage ? (
                 <Spinner
                   className={cn(
@@ -294,39 +353,63 @@ export const TemplateSelector = memo(
                     dark ? "text-[#FF6B6F]" : "text-primary",
                   )}
                 />
-              ) : customImage ? (
-                <>
-                  <img
-                    src={customImage}
-                    loading="lazy"
-                    decoding="async"
-                    alt="Custom"
-                    className="w-16 h-16 rounded-lg object-cover"
-                  />
-                  <Upload className="h-6 w-6" />
-                  <span className="font-medium">
-                    Upload your custom template image
-                  </span>
-                </>
               ) : (
                 <>
+                  {customImage ? (
+                    <img
+                      src={customImage}
+                      loading="lazy"
+                      decoding="async"
+                      alt="Selected design"
+                      className="w-16 h-16 rounded-lg object-cover"
+                    />
+                  ) : null}
                   <Upload className="h-6 w-6" />
-                  <span className="font-medium">
-                    Upload your custom template image
-                  </span>
+                  <span className="font-medium">Upload Your Own Image</span>
                 </>
               )}
-            </div>
+            </span>
+          </button>
+          <div className="flex items-start gap-2">
+            <p
+              className={cn(
+                "max-w-md text-xs leading-relaxed",
+                dark ? "text-muted-foreground" : "text-muted-foreground",
+              )}
+            >
+              {UPLOAD_INSTRUCTIONS}
+            </p>
+            <UploadTemplateTooltip />
           </div>
+        </div>
+
+        <div className="space-y-3">
           <p
             className={cn(
-              "ml-3 text-xs",
-              dark ? "text-muted-foreground/80" : "text-muted-foreground",
+              "text-sm font-medium",
+              dark ? "text-white" : "text-foreground",
             )}
           >
-            JPEG, PNG, or WebP · max 10 MB · minimum 900 px on the shortest side
+            Or Start From a Ready-Made Design
           </p>
-          <UploadTemplateTooltip />
+          <div className="flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Design categories">
+            {[ALL_GROUP, ...TEMPLATE_GROUPS, PLAIN_COLORS_GROUP].map((name) => (
+              <button
+                key={name}
+                type="button"
+                aria-pressed={group === name}
+                onClick={() => setGroup(name)}
+                className={cn(
+                  "shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors",
+                  group === name
+                    ? "border-gold bg-gold/15 text-gold"
+                    : "border-border text-muted-foreground hover:border-gold/50 hover:text-foreground",
+                )}
+              >
+                {name}
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* TEMPLATES GRID */}
@@ -334,26 +417,46 @@ export const TemplateSelector = memo(
           <TemplateBoxSkeleton dark={dark} />
         ) : (
           <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3">
-            {PRESET_COLOR_TEMPLATES.map((template) => (
+            {BUILT_IN_TEMPLATES.filter(
+              (template) => group === ALL_GROUP || template.group === group,
+            ).map((template) => (
               <TemplateItem
                 key={template.id}
                 id={template.id}
-                colors={template.colors}
-                isSelected={selectedTemplate === template.id}
+                imageUrl={template.imageUrl}
+                label={template.name}
+                isSelected={
+                  selectedTemplate === template.id ||
+                  customImage === template.imageUrl
+                }
                 onSelectId={handleSelectId}
                 dark={dark}
               />
             ))}
-            {uploadedTemplates.map((template) => (
-              <TemplateItem
-                key={template.id}
-                id={template.id}
-                cloudinaryPublicId={template.cloudinaryPublicId}
-                isSelected={selectedTemplate === template.id}
-                onSelectId={handleSelectId}
-                dark={dark}
-              />
-            ))}
+            {group === ALL_GROUP &&
+              uploadedTemplates.map((template) => (
+                <TemplateItem
+                  key={template.id}
+                  id={template.id}
+                  cloudinaryPublicId={template.cloudinaryPublicId}
+                  label={template.name}
+                  isSelected={selectedTemplate === template.id}
+                  onSelectId={handleSelectId}
+                  dark={dark}
+                />
+              ))}
+            {(group === ALL_GROUP || group === PLAIN_COLORS_GROUP) &&
+              PRESET_COLOR_TEMPLATES.map((template) => (
+                <TemplateItem
+                  key={template.id}
+                  id={template.id}
+                  colors={template.colors}
+                  label={template.name}
+                  isSelected={selectedTemplate === template.id}
+                  onSelectId={handleSelectId}
+                  dark={dark}
+                />
+              ))}
           </div>
         )}
       </div>

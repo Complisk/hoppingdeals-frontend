@@ -68,6 +68,8 @@ const BusinessProfile = () => {
     (business as any)?.logoUrl || null,
   );
   const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
+  const [isSavingKind, setIsSavingKind] = useState(false);
+  const isOnlineOnly = (business as any)?.businessType === "online-ecommerce";
 
   const [activeSubscription, setActiveSubscription] = useState<any>(null);
   const [isLoadingSubscription, setIsLoadingSubscription] = useState(false);
@@ -155,6 +157,25 @@ const BusinessProfile = () => {
     } finally {
       URL.revokeObjectURL(localPreview);
       setIsUploadingAvatar(false);
+    }
+  };
+
+  const handleOnlineOnlyChange = async (online: boolean) => {
+    setIsSavingKind(true);
+    try {
+      const formData = new FormData();
+      formData.append("businessType", online ? "online-ecommerce" : "small");
+      const { response, error } = await updateProfile(formData);
+      if (error || !response) {
+        toast.error(error || "Failed to update your business");
+        return;
+      }
+      dispatch(setBusinessSuccess({ business: response, token: token || "" }));
+      toast.success(
+        online ? "Listed as an online business" : "Listed as a local business",
+      );
+    } finally {
+      setIsSavingKind(false);
     }
   };
 
@@ -325,7 +346,7 @@ const BusinessProfile = () => {
 
                 {/* Subscription Info */}
                 <div className="mt-2 flex items-center gap-2">
-                  <Calendar className="h-4 w-4 text-muted-foreground/80" />
+                  <Calendar className="h-4 w-4 text-muted-foreground" />
                   {isLoadingSubscription ? (
                     <Spinner className="h-4 w-4 animate-spin" />
                   ) : activeSubscription && isSubscriptionActive() ? (
@@ -343,16 +364,32 @@ const BusinessProfile = () => {
                       href="/business/subscription"
                       className="text-xs text-primary-light hover:text-primary-light hover:underline font-medium"
                     >
-                      Subscribe now
+                      Choose a Campaign Plan
                     </Link>
                   )}
                 </div>
               </div>
             </div>
 
+            <label className="hd-panel mb-8 flex cursor-pointer items-start gap-3 p-4">
+              <input
+                type="checkbox"
+                checked={isOnlineOnly}
+                disabled={isSavingKind}
+                onChange={(e) => handleOnlineOnlyChange(e.target.checked)}
+                className="mt-1 h-4 w-4 accent-[hsl(var(--gold))]"
+              />
+              <span>
+                <span className="block text-sm font-semibold">Online-Only Business</span>
+                <span className="block text-sm text-muted-foreground">
+                  Show your listing as an Online Business instead of a map location.
+                </span>
+              </span>
+            </label>
+
             <h2 className="mb-6 flex items-center gap-3 text-xl text-foreground">
               <span className="hd-sparkle" aria-hidden="true" />
-              Saved deals
+              Saved Deals
             </h2>
 
             {isLoadingWishlist ? (
@@ -374,7 +411,7 @@ const BusinessProfile = () => {
                   href="/"
                   className="text-sm font-semibold text-gold underline-offset-4 hover:underline"
                 >
-                  Browse deals
+                  Browse Deals
                 </Link>
               </div>
             ) : (
@@ -394,12 +431,13 @@ const BusinessProfile = () => {
           <div className="w-full lg:w-[380px] lg:shrink-0">
             <div className="mb-4">
               <h2 className="text-lg text-foreground md:text-xl">
-                Tag the local spots you want deals from
+                Recommend a Business
               </h2>
               <div className="grid gap-4">
                 <p className="mt-2 text-sm text-muted-foreground">
-                  Once we have enough users “tagged,” we will reach out to that
-                  business to join Hopping Deals!
+                  Tell us which local businesses you’d like to see deals from. Once
+                  enough people recommend one, our team will invite it to join
+                  Hopping Deals.
                 </p>
               </div>
             </div>
@@ -407,13 +445,13 @@ const BusinessProfile = () => {
             <div className="hd-panel p-5 sm:p-6">
               <div className="mb-4 flex items-center justify-between">
                 <h3 className="text-base font-semibold text-foreground">
-                  Your tagged businesses
+                  Your Recommended Businesses
                 </h3>
 
                 <button
                   onClick={() => setShowSearchInput(!showSearchInput)}
                   disabled={isTaggingBusiness}
-                  aria-label="Tag a business"
+                  aria-label="Recommend a business"
                   className="flex h-9 w-9 items-center justify-center rounded-full bg-primary shadow-glow transition-colors hover:bg-primary-light"
                 >
                   {isTaggingBusiness ? (
@@ -452,7 +490,7 @@ const BusinessProfile = () => {
                   {isTaggingBusiness && (
                     <div className="flex items-center gap-2 text-xs text-muted-foreground">
                       <Spinner className="h-4 w-4 animate-spin" />
-                      Tagging business...
+                      Adding recommendation...
                     </div>
                   )}
                 </div>
@@ -466,7 +504,7 @@ const BusinessProfile = () => {
                 ) : taggedBusinesses.length === 0 ? (
                   <div className="rounded-xl border border-dashed border-border bg-secondary/30 py-6 text-center">
                     <p className="text-xs text-muted-foreground">
-                      No businesses tagged yet
+                      No recommendations yet
                     </p>
                   </div>
                 ) : (
@@ -566,9 +604,9 @@ const BusinessProfile = () => {
                         type="button"
                         onClick={() => handleDeleteTagging(item.taggingId)}
                         disabled={deletingTaggingId === item.taggingId}
-                        aria-label="Remove tag"
+                        aria-label="Remove recommendation"
                         className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:border-destructive/50 hover:bg-destructive/10 hover:text-destructive disabled:opacity-60"
-                        title="Remove tag"
+                        title="Remove recommendation"
                       >
                         {deletingTaggingId === item.taggingId ? (
                           <Spinner className="h-4 w-4 animate-spin" />

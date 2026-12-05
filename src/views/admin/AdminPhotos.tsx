@@ -96,7 +96,7 @@ const AdminPhotos = () => {
       setPhotos(Array.isArray(data) ? data : []);
     } catch (error) {
       toast({
-        title: "Failed to load photos",
+        title: "Failed to Load Photos",
         description:
           error instanceof Error ? error.message : "Please try again shortly",
         variant: "destructive",
@@ -207,7 +207,7 @@ const AdminPhotos = () => {
   const handleSave = async () => {
     if (!formValues.title.trim()) {
       toast({
-        title: "Missing title",
+        title: "Missing Title",
         description: "Please enter a photo header/title.",
         variant: "destructive",
       });
@@ -216,7 +216,7 @@ const AdminPhotos = () => {
 
     if (fileError) {
       toast({
-        title: "Invalid file",
+        title: "Invalid File",
         description: fileError,
         variant: "destructive",
       });
@@ -225,7 +225,7 @@ const AdminPhotos = () => {
 
     if (!editingPhoto && !formValues.image) {
       toast({
-        title: "Missing image",
+        title: "Missing Image",
         description: "Please select a photo image to upload.",
         variant: "destructive",
       });
@@ -238,13 +238,13 @@ const AdminPhotos = () => {
       if (editingPhoto) {
         await photoService.updatePhoto(editingPhoto.id, formValues);
         toast({
-          title: "Photo updated",
+          title: "Photo Updated",
           description: "The gallery item was updated successfully.",
         });
       } else {
         await photoService.createPhoto(formValues);
         toast({
-          title: "Photo created",
+          title: "Photo Created",
           description: "The gallery item was added successfully.",
         });
       }
@@ -253,7 +253,7 @@ const AdminPhotos = () => {
       await loadPhotos();
     } catch (error) {
       toast({
-        title: editingPhoto ? "Update failed" : "Create failed",
+        title: editingPhoto ? "Update Failed" : "Create Failed",
         description:
           error instanceof Error ? error.message : "Please try again shortly",
         variant: "destructive",
@@ -272,13 +272,13 @@ const AdminPhotos = () => {
       setDeletingId(photo.id);
       await photoService.deletePhoto(photo.id);
       toast({
-        title: "Photo deleted",
+        title: "Photo Deleted",
         description: "The gallery item was removed successfully.",
       });
       await loadPhotos();
     } catch (error) {
       toast({
-        title: "Delete failed",
+        title: "Delete Failed",
         description:
           error instanceof Error ? error.message : "Please try again shortly",
         variant: "destructive",
@@ -377,9 +377,9 @@ const AdminPhotos = () => {
                 <SelectValue placeholder="Filter by status" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All photos</SelectItem>
-                <SelectItem value="active">Active only</SelectItem>
-                <SelectItem value="inactive">Inactive only</SelectItem>
+                <SelectItem value="all">All Photos</SelectItem>
+                <SelectItem value="active">Active Only</SelectItem>
+                <SelectItem value="inactive">Inactive Only</SelectItem>
               </SelectContent>
             </Select>
             <Button
@@ -581,7 +581,7 @@ const AdminPhotos = () => {
 
               <div className="flex items-center justify-between rounded-lg border p-4">
                 <div>
-                  <p className="text-sm font-medium">Show on public gallery</p>
+                  <p className="text-sm font-medium">Show on Public Gallery</p>
                   <p className="text-xs text-muted-foreground">
                     Turn this off to hide the photo without deleting it.
                   </p>
