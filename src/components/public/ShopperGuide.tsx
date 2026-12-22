@@ -60,7 +60,8 @@ const FAQ: FaqEntry[] = [
         <Link href="/online-deals" className={link}>
           online deals
         </Link>
-        , or recommend a local business from your profile so we can invite it.
+        , or recommend a local business from your profile, so we can invite the
+        merchant to run a promotion.
       </>
     ),
   },
